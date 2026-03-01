@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -11,10 +12,18 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { MessageCircle, Loader2 } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { MessageCircle, Loader2, Phone, Mail } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
-import { signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword } from 'firebase/auth';
-import { useState, useEffect } from 'react';
+import { 
+  signInWithPopup, 
+  GoogleAuthProvider, 
+  signInWithEmailAndPassword,
+  signInWithPhoneNumber,
+  RecaptchaVerifier,
+  ConfirmationResult
+} from 'firebase/auth';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
@@ -23,9 +32,18 @@ export default function LoginPage() {
   const { user, loading: authLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
+  
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  
+  // Phone Auth states
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [verificationCode, setVerificationCode] = useState('');
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+  const [showOtp, setShowOtp] = useState(false);
+  
+  const recaptchaContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (user && !authLoading) {
@@ -50,7 +68,7 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Hitilafu ya Gmail',
-        description: 'Tafadhali hakikisha Gmail yako ipo sahihi au mradi wako umeruhusu Google Auth.',
+        description: 'Tafadhali hakikisha Gmail yako ipo sahihi na internet ipo vizuri.',
       });
     } finally {
       setLoading(false);
@@ -68,7 +86,71 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Hitilafu ya Kuingia',
-        description: 'Email au password si sahihi. Tunapendekeza kutumia Google Login hapo juu kwa kasi zaidi.',
+        description: 'Email au password si sahihi. Tunapendekeza kutumia Gmail hapo juu.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const setupRecaptcha = () => {
+    if (!auth || !recaptchaContainerRef.current) return;
+    try {
+      return new RecaptchaVerifier(auth, recaptchaContainerRef.current, {
+        size: 'invisible',
+      });
+    } catch (e) {
+      console.error('Recaptcha error:', e);
+    }
+  };
+
+  const handlePhoneSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth) return;
+    
+    const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+255${phoneNumber.replace(/^0/, '')}`;
+    
+    setLoading(true);
+    try {
+      const verifier = setupRecaptcha();
+      if (!verifier) throw new Error('Recaptcha initialization failed');
+      
+      const result = await signInWithPhoneNumber(auth, formattedPhone, verifier);
+      setConfirmationResult(result);
+      setShowOtp(true);
+      toast({
+        title: 'OTP Imetumwa',
+        description: `Namba ya siri imetumwa kwa ${formattedPhone}`,
+      });
+    } catch (error: any) {
+      console.error('Phone Sign-in Error:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Hitilafu ya Simu',
+        description: 'Imeshindikana kutuma OTP. Hakikisha namba ipo sahihi (mfano: 0755...)',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!confirmationResult) return;
+    
+    setLoading(true);
+    try {
+      await confirmationResult.confirm(verificationCode);
+      toast({
+        title: 'Hongera!',
+        description: 'Umeingia kwa namba ya simu.',
+      });
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'OTP Sio Sahihi',
+        description: 'Namba uliyoingiza haijalingana. Jaribu tena.',
       });
     } finally {
       setLoading(false);
@@ -85,6 +167,8 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-[#F0F2F5] p-4">
+      <div ref={recaptchaContainerRef} />
+      
       <Card className="mx-auto max-w-sm w-full shadow-2xl border-none rounded-2xl overflow-hidden">
         <CardHeader className="space-y-1 text-center bg-white pb-6 pt-8">
           <div className="flex justify-center items-center gap-2 mb-4">
@@ -95,9 +179,10 @@ export default function LoginPage() {
           <h1 className="text-4xl font-black text-primary tracking-tighter">WSendy</h1>
           <CardTitle className="text-xl font-bold text-slate-900 mt-2">Karibu Tena</CardTitle>
           <CardDescription className="text-sm px-6">
-            Tumia Gmail yako kuingia WSendy haraka na salama.
+            Jiunge na mamilioni ya watanzania wanaotumia WSendy leo.
           </CardDescription>
         </CardHeader>
+        
         <CardContent className="space-y-6 p-6 bg-white">
           <Button 
             type="button" 
@@ -120,49 +205,103 @@ export default function LoginPage() {
               <span className="w-full border-t border-slate-100" />
             </div>
             <div className="relative flex justify-center text-[10px] uppercase">
-              <span className="bg-white px-4 text-slate-400 font-bold">Au tumia Email</span>
+              <span className="bg-white px-4 text-slate-400 font-bold">Au chagua njia nyingine</span>
             </div>
           </div>
 
-          <form onSubmit={handleEmailLogin} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-xs font-bold text-slate-600 ml-1 uppercase tracking-wider">Barua Pepe</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="albert@wsendy.com"
-                className="bg-slate-50 border-none h-12 focus-visible:ring-primary/20"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password" name="password" className="text-xs font-bold text-slate-600 ml-1 uppercase tracking-wider">Nywila</Label>
-              <Input 
-                id="password" 
-                type="password" 
-                className="bg-slate-50 border-none h-12 focus-visible:ring-primary/20"
-                required 
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-            <Button type="submit" className="w-full bg-primary/10 hover:bg-primary/20 text-primary font-bold h-12 transition-all" disabled={loading}>
-              Ingia na Nywila
-            </Button>
-          </form>
+          <Tabs defaultValue="phone" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-4 bg-slate-50">
+              <TabsTrigger value="phone" className="text-xs font-bold gap-1.5">
+                <Phone className="h-3 w-3" /> Simu
+              </TabsTrigger>
+              <TabsTrigger value="email" className="text-xs font-bold gap-1.5">
+                <Mail className="h-3 w-3" /> Email
+              </TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="phone">
+              {!showOtp ? (
+                <form onSubmit={handlePhoneSubmit} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-600 uppercase">Namba ya Simu</Label>
+                    <Input
+                      id="phoneNumber"
+                      type="tel"
+                      placeholder="0755 050 494"
+                      className="bg-slate-50 border-none h-12"
+                      required
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                    />
+                  </div>
+                  <Button type="submit" className="w-full bg-primary text-white font-bold h-12 shadow-md" disabled={loading}>
+                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Tuma Namba ya Siri'}
+                  </Button>
+                </form>
+              ) : (
+                <form onSubmit={handleVerifyOtp} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="otp" className="text-xs font-bold text-slate-600 uppercase">Namba ya Siri (OTP)</Label>
+                    <Input
+                      id="otp"
+                      type="text"
+                      placeholder="Ingiza namba uliyotumiwa"
+                      className="bg-slate-50 border-none h-12 tracking-[0.5em] text-center text-lg font-bold"
+                      required
+                      value={verificationCode}
+                      onChange={(e) => setVerificationCode(e.target.value)}
+                    />
+                  </div>
+                  <Button type="submit" className="w-full bg-primary text-white font-bold h-12 shadow-md" disabled={loading}>
+                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Thibitisha na Ingia'}
+                  </Button>
+                  <Button variant="link" className="w-full text-xs" onClick={() => setShowOtp(false)}>Badilisha namba</Button>
+                </form>
+              )}
+            </TabsContent>
+            
+            <TabsContent value="email">
+              <form onSubmit={handleEmailLogin} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email" className="text-xs font-bold text-slate-600 uppercase">Barua Pepe</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="albert@wsendy.com"
+                    className="bg-slate-50 border-none h-12"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password" name="password" className="text-xs font-bold text-slate-600 uppercase">Nywila</Label>
+                  <Input 
+                    id="password" 
+                    type="password" 
+                    className="bg-slate-50 border-none h-12"
+                    required 
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+                <Button type="submit" className="w-full bg-primary/10 hover:bg-primary/20 text-primary font-bold h-12 transition-all" disabled={loading}>
+                  Ingia na Email
+                </Button>
+              </form>
+            </TabsContent>
+          </Tabs>
 
           <div className="text-center text-sm pt-2">
             <span className="text-slate-500">Huna akaunti? </span>
             <Link href="/register" className="font-bold text-primary hover:underline">
-              Jisajili Bure Sasa
+              Jisajili Bure
             </Link>
           </div>
           
           <div className="pt-4 border-t border-slate-50 text-center">
             <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest">
-              Imetengenezwa na Kabonge General & Service
+              Kabonge General & Service - WSendy v1.0
             </p>
           </div>
         </CardContent>

@@ -9,6 +9,7 @@
         "uid": { "type": "string" },
         "name": { "type": "string" },
         "email": { "type": "string" },
+        "phoneNumber": { "type": "string" },
         "avatarUrl": { "type": "string" },
         "bio": { "type": "string" },
         "bankDetails": { "type": "string" },
@@ -46,7 +47,7 @@
     }
   },
   "auth": {
-    "providers": ["google", "password"]
+    "providers": ["google", "password", "phone"]
   },
   "firestore": {
     "/users/{userId}": {
