@@ -1,61 +1,70 @@
-import Link from 'next/link';
+
+import { mockPosts } from '@/lib/data';
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { mockCurrentUser, mockUsers } from '@/lib/data';
-import { MessageSquarePlus } from 'lucide-react';
+import { Heart, MessageCircle, Share2 } from 'lucide-react';
+import Link from 'next/link';
 
 export default function DashboardPage() {
   return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="text-3xl font-bold">Welcome, {mockCurrentUser.name}!</h1>
-        <p className="text-muted-foreground">
-          Start a conversation or manage your reports.
-        </p>
+    <div className="flex flex-col gap-6 max-w-2xl mx-auto">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Maudhui Mapya</h1>
+        <Button asChild size="sm">
+          <Link href="/profile">Weka Post Mpya</Link>
+        </Button>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Contacts</CardTitle>
-          <CardDescription>
-            Select a contact to start a conversation.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {mockUsers.map((user) => (
-              <div
-                key={user.id}
-                className="flex items-center justify-between p-3 border rounded-lg bg-card"
-              >
-                <div className="flex items-center gap-3">
-                  <Avatar>
-                    <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="person portrait" />
-                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="font-semibold">{user.name}</p>
-                    <p className="text-sm text-muted-foreground">{user.email}</p>
-                  </div>
-                </div>
-                <Button size="sm" asChild>
-                  <Link href={`/chat/${user.id}`}>
-                    <MessageSquarePlus className="mr-2 h-4 w-4" />
-                    Chat
-                  </Link>
-                </Button>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      {mockPosts.map((post) => (
+        <Card key={post.id} className="overflow-hidden">
+          <CardHeader className="p-4 flex flex-row items-center gap-3">
+            <Avatar className="h-10 w-10">
+              <AvatarImage src={`https://picsum.photos/seed/${post.creatorId}/100/100`} alt={post.creatorName} data-ai-hint="person portrait" />
+              <AvatarFallback>{post.creatorName[0]}</AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col">
+              <span className="font-semibold text-sm">{post.creatorName}</span>
+              <span className="text-xs text-muted-foreground">
+                {new Date(post.timestamp).toLocaleDateString()}
+              </span>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0 bg-black">
+            {post.type === 'image' ? (
+              <img
+                src={post.url}
+                alt={post.description}
+                className="w-full aspect-video object-contain"
+                data-ai-hint="landscape photography"
+              />
+            ) : (
+              <video
+                src={post.url}
+                controls
+                className="w-full aspect-video"
+              />
+            )}
+          </CardContent>
+          <CardFooter className="flex flex-col items-start p-4 gap-3">
+            <div className="flex items-center gap-4 w-full">
+              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-red-500">
+                <Heart className="h-5 w-5" />
+              </Button>
+              <Button variant="ghost" size="icon" className="text-muted-foreground">
+                <MessageCircle className="h-5 w-5" />
+              </Button>
+              <Button variant="ghost" size="icon" className="text-muted-foreground ml-auto">
+                <Share2 className="h-5 w-5" />
+              </Button>
+            </div>
+            <div className="text-sm">
+              <span className="font-semibold mr-2">{post.creatorName}</span>
+              {post.description}
+            </div>
+          </CardFooter>
+        </Card>
+      ))}
     </div>
   );
 }

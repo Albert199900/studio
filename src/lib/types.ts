@@ -1,8 +1,32 @@
+
 export type User = {
   id: string;
   name: string;
   avatarUrl: string;
   email: string;
+  bio?: string;
+  bankDetails?: string;
+  mobileMoneyNumber?: string;
+};
+
+export type Post = {
+  id: string;
+  creatorId: string;
+  creatorName: string;
+  type: 'image' | 'video';
+  url: string;
+  description: string;
+  timestamp: number;
+  likesCount: number;
+};
+
+export type Comment = {
+  id: string;
+  postId: string;
+  userId: string;
+  userName: string;
+  text: string;
+  timestamp: number;
 };
 
 export type Message = {

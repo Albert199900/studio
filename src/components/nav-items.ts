@@ -1,4 +1,5 @@
-import { LayoutDashboard, MessageCircle, FileText, Heart } from 'lucide-react';
+
+import { LayoutDashboard, MessageCircle, FileText, Heart, Video, User } from 'lucide-react';
 
 export type NavItem = {
   href: string;
@@ -10,26 +11,38 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   {
     href: '/dashboard',
-    label: 'Dashboard',
+    label: 'Feed',
     icon: LayoutDashboard,
-    tooltip: 'Dashboard',
+    tooltip: 'Maudhui ya Feed',
   },
   {
     href: '/chat',
     label: 'Chat',
     icon: MessageCircle,
-    tooltip: 'Chat',
+    tooltip: 'Ujumbe',
+  },
+  {
+    href: '/live',
+    label: 'Live',
+    icon: Video,
+    tooltip: 'Nenda Live',
   },
   {
     href: '/reports',
     label: 'Reports',
     icon: FileText,
-    tooltip: 'Reports',
+    tooltip: 'Ripoti za AI',
+  },
+  {
+    href: '/profile',
+    label: 'Profile',
+    icon: User,
+    tooltip: 'Wasifu Wangu',
   },
   {
     href: '/donate',
     label: 'Donate',
     icon: Heart,
-    tooltip: 'Support Us',
+    tooltip: 'Tuunge Mkono',
   },
 ];

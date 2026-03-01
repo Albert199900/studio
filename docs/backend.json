@@ -1,0 +1,65 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Taarifa za wasifu wa mtumiaji",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "bio": { "type": "string" },
+        "bankDetails": { "type": "string" },
+        "mobileMoneyNumber": { "type": "string" }
+      },
+      "required": ["uid", "name"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Picha au video iliyowekwa na mtumiaji",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "type": { "type": "string", "enum": ["image", "video"] },
+        "url": { "type": "string" },
+        "description": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "likesCount": { "type": "number" }
+      },
+      "required": ["creatorId", "type", "url"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Maoni kwenye post",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "number" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["google", "password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/backend/entities/UserProfile" },
+      "description": "Data ya watumiaji"
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/backend/entities/Post" },
+      "description": "Maudhui ya picha na video"
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/backend/entities/Comment" },
+      "description": "Maoni ya watumiaji"
+    }
+  }
+}
