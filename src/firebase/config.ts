@@ -1,8 +1,9 @@
 'use client';
 
-import { initializeApp, getApps, type FirebaseOptions } from 'firebase/app';
+import { initializeApp, getApps, getApp, type FirebaseOptions } from 'firebase/app';
 
-// This configuration will be automatically populated or managed by Firebase Studio.
+// Firebase configuration object.
+// Note: Studio will inject the actual values during deployment.
 const firebaseConfig: FirebaseOptions = {
   apiKey: "placeholder-api-key",
   authDomain: "placeholder-auth-domain",
@@ -16,5 +17,5 @@ export const getFirebaseApp = () => {
   if (getApps().length === 0) {
     return initializeApp(firebaseConfig);
   }
-  return getApps()[0];
+  return getApp();
 };

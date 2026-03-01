@@ -23,21 +23,28 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [email, setEmail] = useState('albert@wsendy.com');
-  const [password, setPassword] = useState('password');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   const handleGoogleLogin = async () => {
     if (!auth) return;
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
+      // Ensure the provider prompts for account selection
+      provider.setCustomParameters({ prompt: 'select_account' });
       await signInWithPopup(auth, provider);
+      toast({
+        title: 'Karibu tena!',
+        description: 'Umeingia kwa mafanikio na Google.',
+      });
       router.push('/dashboard');
     } catch (error: any) {
+      console.error(error);
       toast({
         variant: 'destructive',
         title: 'Login Error',
-        description: error.message,
+        description: error.message || 'Haikuweza kuingia na Google. Jaribu tena.',
       });
     } finally {
       setLoading(false);
@@ -64,15 +71,15 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
-      <Card className="mx-auto max-w-sm w-full">
+      <Card className="mx-auto max-w-sm w-full shadow-2xl border-primary/20">
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center items-center gap-2 mb-4">
-            <MessageCircle className="h-8 w-8 text-primary" />
-            <h1 className="text-3xl font-bold text-primary">WSendy</h1>
+            <MessageCircle className="h-10 w-10 text-primary" />
+            <h1 className="text-4xl font-bold text-primary tracking-tighter">WSendy</h1>
           </div>
           <CardTitle className="text-2xl font-bold">Ingia</CardTitle>
           <CardDescription>
-            Tumia email yako au Google kuingia kwenye akaunti yako.
+            Tumia akaunti yako kuendelea.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -82,7 +89,7 @@ export default function LoginPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="m@example.com"
+                placeholder="mfano@wsendy.com"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -113,17 +120,17 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <Button variant="outline" type="button" className="w-full" onClick={handleGoogleLogin} disabled={loading}>
+          <Button variant="outline" type="button" className="w-full border-primary/30 hover:bg-primary/5" onClick={handleGoogleLogin} disabled={loading}>
             <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
               <path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path>
             </svg>
-            Ingia na Google
+            Ingia na Google Account
           </Button>
 
           <div className="mt-4 text-center text-sm">
             Huna akaunti?{' '}
-            <Link href="/register" className="underline">
-              Jisajili hapa
+            <Link href="/register" className="underline font-semibold text-primary">
+              Jisajili hapa bure
             </Link>
           </div>
         </CardContent>
