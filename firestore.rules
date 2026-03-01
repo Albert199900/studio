@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -10,18 +11,10 @@ service cloud.firestore {
      *
      * DATA STRUCTURE:
      * - /user_profiles/{userId}: Publicly readable profiles managed by the individual owners.
+     * - /posts/{postId}: Public social media posts readable by anyone.
      * - /conversations/{conversationId}: Private chat metadata shared between exactly two participants.
      * - /conversations/{conversationId}/messages/{messageId}: Individual messages within a chat.
      * - /conversations/{conversationId}/reports/{reportId}: AI-generated summaries of chat history.
-     *
-     * KEY SECURITY DECISIONS:
-     * 1. Public Read/Owner Write for Profiles: User profiles are discoverable by everyone, but only the owner can modify them.
-     * 2. Participant-Only Access: Conversations and their sub-data (messages/reports) are strictly limited to the 
-     *    two users identified in the document's participant fields.
-     * 3. Relational Integrity: On creation, rules enforce that the authenticated user matches the sender/creator field.
-     * 4. Denormalization for Performance: Messages and Reports must contain the parent conversation's participant IDs 
-     *    to allow for immediate authorization without querying the parent conversation document.
-     * 5. Immutability: Critical relational fields (like who is in a conversation) are protected from modification after creation.
      */
 
     // --- Helper Functions ---
@@ -55,10 +48,6 @@ service cloud.firestore {
 
     /**
      * @description Rules for user profile documents. Publicly readable, but only the owner can manage their data.
-     * @path /user_profiles/{userId}
-     * @allow (get) Any user can view a profile. (create) User 'abc' can create /user_profiles/abc.
-     * @deny (create) User 'abc' trying to create /user_profiles/xyz.
-     * @principle Path-based ownership for writes with public read access.
      */
     match /user_profiles/{userId} {
       allow get, list: if true;
@@ -68,11 +57,16 @@ service cloud.firestore {
     }
 
     /**
+     * @description Rules for public posts. Readable by anyone (including non-logged-in users).
+     */
+    match /posts/{postId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.creatorId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.creatorId == request.auth.uid;
+    }
+
+    /**
      * @description Rules for private conversations. Restricted to the two participants defined in the document.
-     * @path /conversations/{conversationId}
-     * @allow (get) Participant 'userA' can view the conversation. (update) Participant can update lastMessageText.
-     * @deny (list) Non-participant trying to list all conversations.
-     * @principle Closed collaborator model using participant ID checks.
      */
     match /conversations/{conversationId} {
       allow get, list: if isParticipant(resource.data);
@@ -83,10 +77,6 @@ service cloud.firestore {
 
     /**
      * @description Rules for individual messages. Requires denormalized conversation participant IDs.
-     * @path /conversations/{conversationId}/messages/{messageId}
-     * @allow (create) Participant 'userA' sends a message with senderId 'userA'.
-     * @deny (create) Participant 'userA' sends a message with senderId 'userB'.
-     * @principle Denormalization for authorization independence and relational integrity.
      */
     match /conversations/{conversationId}/messages/{messageId} {
       allow get, list: if isSubParticipant(resource.data);
@@ -97,10 +87,6 @@ service cloud.firestore {
 
     /**
      * @description Rules for AI-generated reports. Accessible only by the participants of the parent conversation.
-     * @path /conversations/{conversationId}/reports/{reportId}
-     * @allow (get) Participant 'userA' views a report for their conversation.
-     * @deny (create) Non-participant user 'userC' attempts to generate a report for 'userA' and 'userB'.
-     * @principle Shared access restricted to authorized conversation members.
      */
     match /conversations/{conversationId}/reports/{reportId} {
       allow get, list: if isSubParticipant(resource.data);

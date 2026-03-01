@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -41,6 +42,49 @@
         "displayName",
         "createdAt"
       ]
+    },
+    "Post": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Post",
+      "type": "object",
+      "description": "Represents a social media post containing an image or video with a description.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the post."
+        },
+        "creatorId": {
+          "type": "string",
+          "description": "The UID of the user who created the post."
+        },
+        "creatorName": {
+          "type": "string",
+          "description": "The display name of the creator at the time of posting."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["image", "video"],
+          "description": "The type of media in the post."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL to the media file in Firebase Storage."
+        },
+        "description": {
+          "type": "string",
+          "description": "A text description or caption for the post."
+        },
+        "timestamp": {
+          "type": "number",
+          "description": "Unix timestamp of when the post was created."
+        },
+        "likesCount": {
+          "type": "number",
+          "description": "Total number of likes received by the post."
+        }
+      },
+      "required": ["id", "creatorId", "creatorName", "type", "url", "description", "timestamp", "likesCount"]
     },
     "ChatConversation": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -184,7 +228,10 @@
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "google.com",
+      "facebook.com",
+      "phone"
     ]
   },
   "firestore": {
@@ -206,13 +253,29 @@
         }
       },
       {
+        "path": "/posts/{postId}",
+        "definition": {
+          "entityName": "Post",
+          "schema": {
+            "$ref": "#/backend/entities/Post"
+          },
+          "description": "Stores public social media posts. Readable by everyone, writable only by the creator.",
+          "params": [
+            {
+              "name": "postId",
+              "description": "The unique identifier for the post."
+            }
+          ]
+        }
+      },
+      {
         "path": "/conversations/{conversationId}",
         "definition": {
           "entityName": "ChatConversation",
           "schema": {
             "$ref": "#/backend/entities/ChatConversation"
           },
-          "description": "Represents a unique private chat conversation between two users. The 'conversationId' is typically a sorted combination of 'userOneId_userTwoId'. Includes denormalized 'userOneId' and 'userTwoId' for authorization independence, allowing direct rule checks without 'get()' on other documents.",
+          "description": "Represents a unique private chat conversation between two users.",
           "params": [
             {
               "name": "conversationId",
@@ -228,7 +291,7 @@
           "schema": {
             "$ref": "#/backend/entities/Message"
           },
-          "description": "Stores individual messages within a specific chat conversation. Each message document includes denormalized 'conversationUserOneId' and 'conversationUserTwoId' (copied from the parent conversation document) for robust authorization independence, enabling direct rule checks without 'get()'. 'senderId' and 'receiverId' fields also contribute to authorization logic.",
+          "description": "Stores individual messages within a specific chat conversation.",
           "params": [
             {
               "name": "conversationId",
@@ -236,7 +299,7 @@
             },
             {
               "name": "messageId",
-              "description": "The unique identifier for the message, typically a Firebase push key."
+              "description": "The unique identifier for the message."
             }
           ]
         }
@@ -248,7 +311,7 @@
           "schema": {
             "$ref": "#/backend/entities/Report"
           },
-          "description": "Stores AI-generated reports pertaining to a specific chat conversation. Each report document includes denormalized 'conversationUserOneId' and 'conversationUserTwoId' (copied from the parent conversation document) for robust authorization independence, enabling direct rule checks without 'get()'. 'generatedByUserId' field also contributes to authorization logic.",
+          "description": "Stores AI-generated reports pertaining to a specific chat conversation.",
           "params": [
             {
               "name": "conversationId",
@@ -262,6 +325,6 @@
         }
       }
     ],
-    "reasoning": "The proposed Firestore data structure prioritizes security, scalability, and debuggability by strictly adhering to the core design principles and strategy mandates. \n\n**Authorization Independence (CRITICAL):** This design fundamentally avoids hierarchical authorization dependencies (i.e., `get()` calls in security rules) by denormalizing authorization context into every document that requires it. \n*   For `ChatConversation` documents (`/conversations/{conversationId}`), the `userOneId` and `userTwoId` fields are explicitly stored within the document itself. This allows security rules to directly check `request.auth.uid` against these fields, ensuring access control is self-contained within the document being accessed.\n*   For subcollections like `messages` (`/conversations/{conversationId}/messages/{messageId}`) and `reports` (`/conversations/{conversationId}/reports/{reportId}`), access depends on the participants of the parent `ChatConversation`. To maintain Authorization Independence, each `Message` and `Report` document will explicitly include denormalized `conversationUserOneId` and `conversationUserTwoId` fields, copied directly from their parent conversation. This eliminates the need for expensive and non-atomic `get()` operations in rules, making authorization robust and easy to debug.\n\n**QAPs (Rules are not Filters):** The structure facilitates secure `list` operations without relying on security rules to filter results, which is a common anti-pattern. \n*   For `UserProfile` documents (`/user_profiles/{userId}`), the intention is likely public readability with owner-only write access, allowing broad `list` queries while maintaining secure individual writes.\n*   For `ChatConversation` documents, a user can securely query their conversations using conditions like `where('userOneId', '==', request.auth.uid)` or `where('userTwoId', '==', request.auth.uid)`. The security rules will validate that the `request.auth.uid` matches one of the participant IDs present in the document, thereby enforcing access to only *relevant* conversations without attempting to filter an arbitrary query.\n*   For `Message` and `Report` subcollections, a client will typically query messages or reports for a *specific* `conversationId`. The security rules will then leverage the denormalized `conversationUserOneId` and `conversationUserTwoId` fields within each `message` or `report` document to confirm that the requesting user is a legitimate participant of that conversation. This ensures that any `list` operation on these subcollections is inherently secure and efficient.\n\n**Structural Segregation:** Data with different security postures is segregated into distinct collections or subcollections. For example, `user_profiles` likely has broader read access, while `conversations` and their subcollections (`messages`, `reports`) are strictly private to participants. This simplifies security rules, as each collection/subcollection inherently implies a consistent security context.\n\n**Access Modeling:** Path-based ownership (`/user_profiles/{userId}`) is used for private user data. Collaborative data like `ChatConversation` and its nested `Message` and `Report` entities utilize explicit participant IDs (`userOneId`, `userTwoId`, and their denormalized copies) within documents to define collaborative access, adhering to the membership map pattern for authorization.\n\n**Data Clarity and Predictability:** Semantic and consistent naming conventions (`userId`, `conversationId`, `senderId`, `generatedByUserId`) are used throughout the paths and implied document structures, enhancing clarity and debuggability."
+    "reasoning": "The data structure is expanded to include a public 'posts' collection, which aligns with the user's requirement for guest users to view content before logging in. Authorization for private messages and reports remains restricted to conversation participants using denormalized IDs for performance and independence."
   }
 }
