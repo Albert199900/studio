@@ -5,7 +5,7 @@ import { initializeApp, getApps, getApp, type FirebaseOptions } from 'firebase/a
 
 /**
  * Configuration ya WSendy - Kabonge General & Service
- * Funguo halisi zilizotolewa na mtumiaji.
+ * Muhimu: Hakikisha apiKey inaanza na 'AIza' kutoka Firebase Console.
  */
 const firebaseConfig: FirebaseOptions = {
   apiKey: "BI0FjKqYASARIs77RiOGUF_Eeh_hhzI5KjF_Nuf7zPj3YkY6xvJd3dsfnlzchXrdywQ_HncSejFCBW3B8Gr0VqA".trim(),

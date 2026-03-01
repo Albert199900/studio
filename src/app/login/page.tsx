@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { MessageCircle, Loader2, Phone, Mail, Facebook, PlayCircle, Eye, Heart } from 'lucide-react';
+import { MessageCircle, Loader2, Phone, Mail, Facebook, PlayCircle, Eye, Heart, AlertCircle } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { 
   signInWithPopup, 
@@ -79,7 +79,11 @@ export default function LoginPage() {
       router.push('/dashboard');
     } catch (error: any) {
       console.error(error);
-      toast({ variant: 'destructive', title: 'Hitilafu ya Facebook', description: 'Hakikisha Facebook yako ipo sawa.' });
+      toast({ 
+        variant: 'destructive', 
+        title: 'Facebook Imeshindikana', 
+        description: 'Hakikisha Facebook Login imewashwa kwenye Firebase Console (Authentication > Sign-in method).' 
+      });
     } finally {
       setLoading(false);
     }
@@ -88,7 +92,11 @@ export default function LoginPage() {
   const setupRecaptcha = () => {
     if (!auth || !recaptchaContainerRef.current) return;
     try {
-      return new RecaptchaVerifier(auth, recaptchaContainerRef.current, { size: 'invisible' });
+      if ((window as any).recaptchaVerifier) {
+        (window as any).recaptchaVerifier.clear();
+      }
+      (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, { size: 'invisible' });
+      return (window as any).recaptchaVerifier;
     } catch (e) {
       console.error(e);
     }
@@ -107,7 +115,8 @@ export default function LoginPage() {
       setShowOtp(true);
       toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Hitilafu ya Simu', description: 'Tafadhali angalia namba yako.' });
+      console.error(error);
+      toast({ variant: 'destructive', title: 'Hitilafu ya Simu', description: 'Namba ya simu au mipangilio ya Firebase si sahihi.' });
     } finally {
       setLoading(false);
     }
@@ -149,30 +158,30 @@ export default function LoginPage() {
     <div className="flex min-h-screen w-full flex-col lg:flex-row bg-[#F0F2F5]">
       <div ref={recaptchaContainerRef} />
       
-      {/* Sehemu ya Maudhui (Featured Content Preview) - MAUDHUI YANACHEZA HAPA */}
+      {/* Sehemu ya Maudhui (Featured Content Preview) */}
       <div className="hidden lg:flex lg:w-1/2 flex-col p-12 justify-center items-center bg-primary overflow-hidden relative">
         <div className="absolute inset-0 opacity-20 bg-[url('https://picsum.photos/seed/bg/1000/1000')] bg-cover animate-pulse"></div>
-        <div className="z-10 w-full max-w-xl space-y-8">
-          <div className="flex items-center gap-4 mb-8 animate-bounce">
+        <div className="z-10 w-full max-w-xl space-y-8 text-white">
+          <div className="flex items-center gap-4 mb-8">
              <div className="p-6 bg-white rounded-[2.5rem] shadow-2xl">
-               <MessageCircle className="h-16 w-16 text-primary fill-primary/10" />
+               <MessageCircle className="h-16 w-16 text-primary" />
              </div>
              <div className="flex flex-col">
-                <h2 className="text-7xl font-black text-white tracking-tighter leading-none">WSendy</h2>
+                <h2 className="text-7xl font-black tracking-tighter leading-none">WSendy</h2>
                 <span className="text-primary-foreground/90 font-bold tracking-[0.3em] text-xs mt-2 uppercase">Kabonge General & Service</span>
              </div>
           </div>
           
           <div className="space-y-4">
-            <h3 className="text-4xl font-black text-white leading-tight">Gundua na Onyesha Kipaji Chako kwa Dunia!</h3>
+            <h3 className="text-4xl font-black leading-tight">Maudhui Mapya Yanayocheza Sasa!</h3>
             <p className="text-primary-foreground/80 text-xl font-medium">
-               Jiunge na platform namba moja ya Tanzania inayokupa uwezo wa kurusha picha, video na kwenda Live bure.
+               Usisubiri kuingia! Tazama kile marafiki zako wanashiriki hivi sasa.
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-6 mt-12">
             {mockPosts.map((post) => (
-              <div key={post.id} className="relative aspect-[4/5] rounded-[2rem] overflow-hidden shadow-2xl group border-4 border-white/30 transform hover:scale-105 transition-all duration-500">
+              <div key={post.id} className="relative aspect-[4/5] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white/30 transform hover:scale-105 transition-all">
                 {post.type === 'video' ? (
                   <video 
                     src={post.url} 
@@ -186,17 +195,11 @@ export default function LoginPage() {
                   <img src={post.url} alt="" className="object-cover w-full h-full" />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-5">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-white text-xs font-black flex items-center gap-1 bg-primary/80 px-2 py-0.5 rounded-full">
-                      {post.type === 'video' ? <PlayCircle className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                      {post.creatorName}
-                    </span>
-                  </div>
+                  <span className="text-white text-xs font-black bg-primary/80 px-2 py-0.5 rounded-full w-fit mb-1 flex items-center gap-1">
+                    {post.type === 'video' ? <PlayCircle className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                    {post.creatorName}
+                  </span>
                   <p className="text-white/90 text-[10px] line-clamp-1 italic">"{post.description}"</p>
-                  <div className="flex items-center gap-1 mt-2">
-                    <Heart className="h-3 w-3 text-red-500 fill-red-500" />
-                    <span className="text-[10px] text-white font-bold">{post.likesCount}</span>
-                  </div>
                 </div>
               </div>
             ))}
@@ -208,18 +211,15 @@ export default function LoginPage() {
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
         <Card className="w-full max-w-md shadow-2xl border-none rounded-[3rem] overflow-hidden bg-white">
           <CardHeader className="space-y-2 text-center pb-8 pt-12 px-10">
-            <div className="lg:hidden flex justify-center items-center gap-2 mb-6">
-              <div className="p-4 bg-primary/10 rounded-3xl"><MessageCircle className="h-12 w-12 text-primary" /></div>
-            </div>
-            <h1 className="lg:hidden text-5xl font-black text-primary tracking-tighter">WSendy</h1>
-            <CardTitle className="text-3xl font-bold text-slate-900">Karibu Nyumbani</CardTitle>
-            <CardDescription className="text-base text-slate-500">Ingia sasa uanze kupata maudhui yanayotrend.</CardDescription>
+            <h1 className="lg:hidden text-5xl font-black text-primary tracking-tighter mb-4">WSendy</h1>
+            <CardTitle className="text-3xl font-bold text-slate-900">Karibu WSendy</CardTitle>
+            <CardDescription className="text-base text-slate-500">Chagua mbinu unayopenda kuingia.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6 p-10 pt-0">
             <div className="grid grid-cols-1 gap-4">
               <Button 
                 variant="outline" 
-                className="font-black border-2 h-14 gap-3 rounded-2xl text-lg hover:bg-slate-50 active:scale-95 transition-all shadow-sm" 
+                className="font-black border-2 h-14 gap-3 rounded-2xl text-lg hover:bg-slate-50 transition-all shadow-sm" 
                 onClick={handleGoogleLogin} 
                 disabled={loading}
               >
@@ -233,7 +233,7 @@ export default function LoginPage() {
                 disabled={loading}
               >
                 <Facebook className="h-6 w-6 fill-current" />
-                Facebook
+                Ingia na Facebook
               </Button>
             </div>
 
@@ -244,44 +244,38 @@ export default function LoginPage() {
 
             <Tabs defaultValue="phone" className="w-full">
               <TabsList className="grid w-full grid-cols-2 mb-6 bg-slate-100 rounded-2xl p-1.5 h-12">
-                <TabsTrigger value="phone" className="text-sm font-bold gap-2 rounded-xl data-[state=active]:shadow-md"><Phone className="h-4 w-4" /> Simu</TabsTrigger>
-                <TabsTrigger value="email" className="text-sm font-bold gap-2 rounded-xl data-[state=active]:shadow-md"><Mail className="h-4 w-4" /> Email</TabsTrigger>
+                <TabsTrigger value="phone" className="text-sm font-bold gap-2 rounded-xl"><Phone className="h-4 w-4" /> Simu</TabsTrigger>
+                <TabsTrigger value="email" className="text-sm font-bold gap-2 rounded-xl"><Mail className="h-4 w-4" /> Email</TabsTrigger>
               </TabsList>
               <TabsContent value="phone">
                 {!showOtp ? (
                   <form onSubmit={handlePhoneSubmit} className="space-y-4">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="phoneNumber" className="text-xs font-black text-slate-600 uppercase ml-1">Namba ya Simu</Label>
-                      <Input id="phoneNumber" type="tel" placeholder="07XX XXX XXX" className="bg-slate-50 border-none h-14 rounded-2xl focus-visible:ring-primary text-lg px-6 font-bold" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
-                    </div>
-                    <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl shadow-primary/20" disabled={loading}>Tuma OTP</Button>
+                    <Input id="phoneNumber" type="tel" placeholder="Namba ya Simu (07XXXXXXXX)" className="bg-slate-50 border-none h-14 rounded-2xl text-lg px-6 font-bold" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                    <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl" disabled={loading}>Pata OTP</Button>
                   </form>
                 ) : (
                   <form onSubmit={handleVerifyOtp} className="space-y-4">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="otp" className="text-xs font-black text-slate-600 uppercase ml-1">Namba ya Siri (OTP)</Label>
-                      <Input id="otp" type="text" placeholder="••••••" className="bg-slate-50 border-none h-16 rounded-2xl text-center font-black tracking-[1em] text-2xl px-6" required value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} />
-                    </div>
-                    <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl shadow-primary/20" disabled={loading}>Ingia Sasa</Button>
+                    <Input id="otp" type="text" placeholder="Weka OTP hapa" className="bg-slate-50 border-none h-16 rounded-2xl text-center font-black tracking-[1em] text-2xl px-6" required value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} />
+                    <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl" disabled={loading}>Thibitisha OTP</Button>
                   </form>
                 )}
               </TabsContent>
               <TabsContent value="email">
                 <form onSubmit={handleEmailLogin} className="space-y-4">
-                  <div className="space-y-1.5"><Input type="email" placeholder="Email yako" className="bg-slate-50 border-none h-14 rounded-2xl px-6 font-bold" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-                  <div className="space-y-1.5"><Input type="password" placeholder="Password" className="bg-slate-50 border-none h-14 rounded-2xl px-6 font-bold" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
-                  <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl shadow-primary/20" disabled={loading}>Ingia na Email</Button>
+                  <Input type="email" placeholder="Barua pepe" className="bg-slate-50 border-none h-14 rounded-2xl px-6 font-bold" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <Input type="password" placeholder="Nywila" className="bg-slate-50 border-none h-14 rounded-2xl px-6 font-bold" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl" disabled={loading}>Ingia na Email</Button>
                 </form>
               </TabsContent>
             </Tabs>
 
             <div className="text-center text-sm pt-4">
-              <span className="text-slate-500 font-bold">Bado huna akaunti? </span>
-              <Link href="/register" className="font-black text-primary hover:underline underline-offset-4">Jisajili Bure</Link>
+              <span className="text-slate-500 font-bold">Hujasajiliwa? </span>
+              <Link href="/register" className="font-black text-primary hover:underline">Jisajili Bure Sasa</Link>
             </div>
             
             <div className="pt-8 border-t border-slate-50 text-center">
-              <p className="text-[10px] text-slate-400 font-black uppercase tracking-[0.3em]">Kabonge General & Service • v1.5</p>
+              <p className="text-[10px] text-slate-400 font-black uppercase tracking-[0.3em]">Kabonge General & Service • WSendy v2.0</p>
             </div>
           </CardContent>
         </Card>
