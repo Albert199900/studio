@@ -2,6 +2,6 @@
 import { redirect } from 'next/navigation';
 
 export default function HomePage() {
-  // Badala ya kulazimisha login, tunawapeleka kwenye dashboard/feed kwanza
+  // Tunawapeleka moja kwa moja kwenye feed kuanza kutazama maudhui bila login
   redirect('/dashboard');
 }
