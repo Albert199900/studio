@@ -16,22 +16,22 @@ export const FirebaseClientProvider = ({ children }: { children: ReactNode }) =>
   const { app, firestore, auth } = useMemo(() => {
     const app = getFirebaseApp();
     
-    // Tunajaribu kuanzisha Firestore na persistence. 
-    // Ikiwa tayari imeshaanzishwa mahali pengine, tunaitumia iliyopo (getFirestore)
-    let firestore;
+    // Tunapata instance za huduma
+    let firestoreInstance;
     try {
-      firestore = initializeFirestore(app, {
+      // Tunajaribu kuanzisha na offline persistence kwa ajili ya kasi
+      firestoreInstance = initializeFirestore(app, {
         localCache: persistentLocalCache({
           tabManager: persistentMultipleTabManager()
         })
       });
     } catch (e) {
-      // Ikiwa imeshaanzishwa, tunapata ile iliyopo
-      firestore = getFirestore(app);
+      // Ikiwa tayari imeshaanzishwa (k.m. wakati wa hot reload), tunaitumia iliyopo
+      firestoreInstance = getFirestore(app);
     }
 
-    const auth = getAuth(app);
-    return { app, firestore, auth };
+    const authInstance = getAuth(app);
+    return { app, firestore: firestoreInstance, auth: authInstance };
   }, []);
 
   return (
