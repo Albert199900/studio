@@ -12,7 +12,6 @@ import {
 import { getAuth, Auth } from 'firebase/auth';
 import { FirebaseProvider } from './provider';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
-import { FirebaseApp, getApp, getApps } from 'firebase/app';
 
 export const FirebaseClientProvider = ({ children }: { children: ReactNode }) => {
   const { app, firestore, auth } = useMemo(() => {
@@ -20,15 +19,15 @@ export const FirebaseClientProvider = ({ children }: { children: ReactNode }) =>
     
     let firestoreInstance: Firestore;
     try {
-      // Tunakagua kama tayari imeshaanzishwa ili kuzuia hitilafu ya "already initialized"
-      firestoreInstance = getFirestore(appInstance);
-    } catch (e) {
-      // Ikiwa haijaanzishwa, tunaianzisha hapa na caching ya offline
+      // Tunajaribu kuianzisha Firestore na persistence kwa ajili ya kasi (Offline-first)
       firestoreInstance = initializeFirestore(appInstance, {
         localCache: persistentLocalCache({
           tabManager: persistentMultipleTabManager()
         })
       });
+    } catch (e) {
+      // Ikiwa tayari imeshaanzishwa (k.m. wakati wa hot reload), tunaitumia iliyopo
+      firestoreInstance = getFirestore(appInstance);
     }
 
     const authInstance = getAuth(appInstance);
