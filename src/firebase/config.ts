@@ -2,8 +2,6 @@
 
 import { initializeApp, getApps, getApp, type FirebaseOptions } from 'firebase/app';
 
-// Firebase configuration object.
-// Note: Studio will inject the actual values during deployment.
 const firebaseConfig: FirebaseOptions = {
   apiKey: "placeholder-api-key",
   authDomain: "placeholder-auth-domain",

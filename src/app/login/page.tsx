@@ -27,7 +27,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Ikiwa mtumiaji tayari ameingia, mpeleke dashboard moja kwa moja
   useEffect(() => {
     if (user && !authLoading) {
       router.push('/dashboard');
@@ -47,11 +46,11 @@ export default function LoginPage() {
       });
       router.push('/dashboard');
     } catch (error: any) {
-      console.error(error);
+      console.error('Google Login Error:', error);
       toast({
         variant: 'destructive',
         title: 'Hitilafu ya Gmail',
-        description: 'Haikuweza kuingia na Google. Hakikisha una intaneti na jaribu tena.',
+        description: 'Haikuweza kuingia na Google. Hakikisha umeunganisha Firebase na ume-enable Google Auth.',
       });
     } finally {
       setLoading(false);
@@ -100,7 +99,6 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 p-6 bg-white">
-          {/* Google Login - Mbinu Kuu */}
           <Button 
             type="button" 
             className="w-full bg-white border-2 border-slate-200 hover:bg-slate-50 text-slate-700 font-bold h-14 text-lg shadow-sm transition-all" 
