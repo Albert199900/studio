@@ -1,5 +1,4 @@
-
-import { LayoutDashboard, MessageCircle, FileText, Heart, Video, User } from 'lucide-react';
+import { LayoutDashboard, MessageCircle, FileText, Heart, Video, User, Download } from 'lucide-react';
 
 export type NavItem = {
   href: string;
@@ -44,5 +43,11 @@ export const navItems: NavItem[] = [
     label: 'Donate',
     icon: Heart,
     tooltip: 'Tuunge Mkono',
+  },
+  {
+    href: '/download',
+    label: 'Pakua App',
+    icon: Download,
+    tooltip: 'Download WSendy App',
   },
 ];
