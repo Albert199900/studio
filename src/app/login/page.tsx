@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { MessageCircle, Loader2, Phone, Mail, Facebook, PlayCircle, Eye, Heart, AlertCircle, ArrowLeft } from 'lucide-react';
+import { MessageCircle, Loader2, Phone, Mail, Facebook, PlayCircle, Eye, Heart, AlertCircle, ArrowLeft, Download } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { 
   signInWithPopup, 
@@ -63,7 +63,11 @@ export default function LoginPage() {
       router.push('/dashboard');
     } catch (error: any) {
       console.error(error);
-      toast({ variant: 'destructive', title: 'Hitilafu ya Gmail', description: 'Tafadhali jaribu tena. Hakikisha Web API Key ni sahihi.' });
+      toast({ 
+        variant: 'destructive', 
+        title: 'Hitilafu ya Gmail', 
+        description: 'Tafadhali jaribu tena. Hakikisha Web API Key inaanza na "AIza".' 
+      });
     } finally {
       setLoading(false);
     }
@@ -158,7 +162,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen w-full flex-col lg:flex-row bg-[#F0F2F5]">
       <div ref={recaptchaContainerRef} />
       
-      {/* Sehemu ya Maudhui (Featured Content Preview) - INACHEZA SASA */}
+      {/* Sehemu ya Maudhui (Featured Content Preview) */}
       <div className="hidden lg:flex lg:w-1/2 flex-col p-12 justify-center items-center bg-primary overflow-hidden relative">
         <div className="absolute inset-0 opacity-20 bg-[url('https://picsum.photos/seed/bg/1000/1000')] bg-cover"></div>
         <div className="z-10 w-full max-w-xl space-y-8 text-white">
@@ -210,9 +214,14 @@ export default function LoginPage() {
       {/* Sehemu ya Login Form */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md">
-          <Button asChild variant="ghost" className="mb-6 hover:bg-slate-200 rounded-full font-bold text-slate-600">
-            <Link href="/dashboard"><ArrowLeft className="mr-2 h-4 w-4" /> Rudi kwenye Maudhui</Link>
-          </Button>
+          <div className="flex justify-between items-center mb-6">
+            <Button asChild variant="ghost" className="hover:bg-slate-200 rounded-full font-bold text-slate-600">
+              <Link href="/dashboard"><ArrowLeft className="mr-2 h-4 w-4" /> Rudi kwenye Maudhui</Link>
+            </Button>
+            <Button asChild variant="outline" className="border-primary text-primary rounded-full font-bold">
+              <Link href="/download"><Download className="mr-2 h-4 w-4" /> Pakua App</Link>
+            </Button>
+          </div>
           
           <Card className="shadow-2xl border-none rounded-[3rem] overflow-hidden bg-white">
             <CardHeader className="space-y-2 text-center pb-8 pt-12 px-10">

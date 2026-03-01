@@ -6,7 +6,7 @@ import { AppSidebar } from '@/components/app-sidebar';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useUser } from '@/firebase';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Download } from 'lucide-react';
 
 export default function DashboardLayout({
   children,
@@ -25,16 +25,22 @@ export default function DashboardLayout({
               <h2 className="text-xl font-bold text-primary">WSendy</h2>
            </div>
            
-           {!loading && !user && (
-             <div className="flex items-center gap-2">
-                <Button asChild variant="ghost" size="sm" className="hidden sm:flex">
-                  <Link href="/login">Ingia</Link>
-                </Button>
-                <Button asChild size="sm">
-                  <Link href="/register">Jisajili Bure</Link>
-                </Button>
-             </div>
-           )}
+           <div className="flex items-center gap-2">
+             <Button asChild variant="outline" size="sm" className="hidden sm:flex border-primary text-primary hover:bg-primary/5">
+                <Link href="/download"><Download className="mr-2 h-4 w-4" /> Pakua App</Link>
+             </Button>
+
+             {!loading && !user && (
+               <>
+                  <Button asChild variant="ghost" size="sm" className="hidden sm:flex">
+                    <Link href="/login">Ingia</Link>
+                  </Button>
+                  <Button asChild size="sm" className="shadow-lg">
+                    <Link href="/register">Jisajili Bure</Link>
+                  </Button>
+               </>
+             )}
+           </div>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
       </SidebarInset>
