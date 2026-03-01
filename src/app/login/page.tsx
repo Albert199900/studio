@@ -12,26 +12,33 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { MessageCircle, Loader2 } from 'lucide-react';
-import { useAuth } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
 import { signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword } from 'firebase/auth';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
   const auth = useAuth();
+  const { user, loading: authLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
+  // Ikiwa mtumiaji tayari ameingia, mpeleke dashboard moja kwa moja
+  useEffect(() => {
+    if (user && !authLoading) {
+      router.push('/dashboard');
+    }
+  }, [user, authLoading, router]);
+
   const handleGoogleLogin = async () => {
     if (!auth) return;
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
-      // Inahakikisha mtumiaji anachagua akaunti ya Gmail kila wakati
       provider.setCustomParameters({ prompt: 'select_account' });
       await signInWithPopup(auth, provider);
       toast({
@@ -44,7 +51,7 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Hitilafu ya Gmail',
-        description: error.message || 'Haikuweza kuingia na Google. Jaribu tena.',
+        description: 'Haikuweza kuingia na Google. Hakikisha una intaneti na jaribu tena.',
       });
     } finally {
       setLoading(false);
@@ -62,84 +69,101 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Hitilafu ya Kuingia',
-        description: 'Email au password si sahihi.',
+        description: 'Email au password si sahihi. Tunapendekeza kutumia Google Login.',
       });
     } finally {
       setLoading(false);
     }
   };
 
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
-      <Card className="mx-auto max-w-sm w-full shadow-2xl border-primary/20">
-        <CardHeader className="space-y-1 text-center">
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#F0F2F5] p-4">
+      <Card className="mx-auto max-w-sm w-full shadow-2xl border-none rounded-2xl overflow-hidden">
+        <CardHeader className="space-y-1 text-center bg-white pb-6 pt-8">
           <div className="flex justify-center items-center gap-2 mb-4">
-            <MessageCircle className="h-10 w-10 text-primary" />
-            <h1 className="text-4xl font-bold text-primary tracking-tighter">WSendy</h1>
+            <div className="p-3 bg-primary/10 rounded-2xl">
+              <MessageCircle className="h-10 w-10 text-primary" />
+            </div>
           </div>
-          <CardTitle className="text-2xl font-bold text-foreground">Ingia Sasa</CardTitle>
-          <CardDescription>
-            Karibu WSendy - Tumia Gmail yako kuingia haraka.
+          <h1 className="text-4xl font-black text-primary tracking-tighter">WSendy</h1>
+          <CardTitle className="text-xl font-bold text-slate-900 mt-2">Karibu Tena</CardTitle>
+          <CardDescription className="text-sm px-6">
+            Tumia Gmail yako kuingia WSendy haraka na salama.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-6 p-6 bg-white">
+          {/* Google Login - Mbinu Kuu */}
+          <Button 
+            type="button" 
+            className="w-full bg-white border-2 border-slate-200 hover:bg-slate-50 text-slate-700 font-bold h-14 text-lg shadow-sm transition-all" 
+            onClick={handleGoogleLogin} 
+            disabled={loading}
+          >
+            {!loading ? (
+              <svg className="mr-3 h-6 w-6" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
+                <path fill="#4285F4" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path>
+              </svg>
+            ) : (
+              <Loader2 className="mr-3 h-6 w-6 animate-spin" />
+            )}
+            Ingia na Gmail Moja kwa Moja
+          </Button>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-slate-100" />
+            </div>
+            <div className="relative flex justify-center text-[10px] uppercase">
+              <span className="bg-white px-4 text-slate-400 font-bold">Au tumia Email</span>
+            </div>
+          </div>
+
           <form onSubmit={handleEmailLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Barua Pepe (Email)</Label>
+              <Label htmlFor="email" className="text-xs font-bold text-slate-600 ml-1">BARUA PEPE</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="mfano@wsendy.com"
+                placeholder="albert@wsendy.com"
+                className="bg-slate-50 border-none h-12 focus-visible:ring-primary/20"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Nywila (Password)</Label>
+              <Label htmlFor="password" name="password" className="text-xs font-bold text-slate-600 ml-1">NYWILA</Label>
               <Input 
                 id="password" 
                 type="password" 
+                className="bg-slate-50 border-none h-12 focus-visible:ring-primary/20"
                 required 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            <Button type="submit" className="w-full font-semibold" disabled={loading}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Ingia
+            <Button type="submit" className="w-full bg-primary/10 hover:bg-primary/20 text-primary font-bold h-12" disabled={loading}>
+              Ingia na Nywila
             </Button>
           </form>
-          
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground font-medium">Au tumia</span>
-            </div>
-          </div>
 
-          <Button variant="outline" type="button" className="w-full border-primary/30 hover:bg-primary/5 font-semibold" onClick={handleGoogleLogin} disabled={loading}>
-            {!loading ? (
-              <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
-                <path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path>
-              </svg>
-            ) : (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            )}
-            Ingia na Google (Gmail)
-          </Button>
-
-          <div className="mt-6 text-center text-sm text-muted-foreground">
-            Huna akaunti?{' '}
-            <Link href="/register" className="underline font-bold text-primary">
-              Jisajili Bure hapa
+          <div className="text-center text-sm pt-2">
+            <span className="text-slate-500">Huna akaunti? </span>
+            <Link href="/register" className="font-bold text-primary hover:underline">
+              Jisajili Bure Sasa
             </Link>
           </div>
           
-          <div className="mt-4 pt-4 border-t text-center">
-            <p className="text-[10px] text-muted-foreground italic">
+          <div className="pt-4 border-t border-slate-50 text-center">
+            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest">
               Imetengenezwa na Kabonge General & Service
             </p>
           </div>
