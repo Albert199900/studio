@@ -31,18 +31,19 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
+      // Inahakikisha mtumiaji anachagua akaunti ya Gmail kila wakati
       provider.setCustomParameters({ prompt: 'select_account' });
       await signInWithPopup(auth, provider);
       toast({
         title: 'Karibu WSendy!',
-        description: 'Umeingia kwa mafanikio kwa kutumia Google.',
+        description: 'Umeingia kwa mafanikio kwa kutumia Gmail yako.',
       });
       router.push('/dashboard');
     } catch (error: any) {
       console.error(error);
       toast({
         variant: 'destructive',
-        title: 'Hitilafu ya Kuingia',
+        title: 'Hitilafu ya Gmail',
         description: error.message || 'Haikuweza kuingia na Google. Jaribu tena.',
       });
     } finally {
@@ -78,7 +79,7 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-2xl font-bold text-foreground">Ingia Sasa</CardTitle>
           <CardDescription>
-            Karibu WSendy - Platform yako ya kijamii.
+            Karibu WSendy - Tumia Gmail yako kuingia haraka.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

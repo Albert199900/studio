@@ -2,7 +2,12 @@
 
 import React, { useMemo, ReactNode } from 'react';
 import { getFirebaseApp } from './config';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
+import { 
+  getFirestore, 
+  initializeFirestore, 
+  persistentLocalCache, 
+  persistentMultipleTabManager 
+} from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 import { FirebaseProvider } from './provider';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
@@ -10,12 +15,21 @@ import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 export const FirebaseClientProvider = ({ children }: { children: ReactNode }) => {
   const { app, firestore, auth } = useMemo(() => {
     const app = getFirebaseApp();
-    // Enable offline persistence for faster loading and offline support
-    const firestore = initializeFirestore(app, {
-      localCache: persistentLocalCache({
-        tabManager: persistentMultipleTabManager()
-      })
-    });
+    
+    // Tunajaribu kuanzisha Firestore na persistence. 
+    // Ikiwa tayari imeshaanzishwa mahali pengine, tunaitumia iliyopo (getFirestore)
+    let firestore;
+    try {
+      firestore = initializeFirestore(app, {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager()
+        })
+      });
+    } catch (e) {
+      // Ikiwa imeshaanzishwa, tunapata ile iliyopo
+      firestore = getFirestore(app);
+    }
+
     const auth = getAuth(app);
     return { app, firestore, auth };
   }, []);
