@@ -31,19 +31,18 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
-      // Ensure the provider prompts for account selection
       provider.setCustomParameters({ prompt: 'select_account' });
       await signInWithPopup(auth, provider);
       toast({
-        title: 'Karibu tena!',
-        description: 'Umeingia kwa mafanikio na Google.',
+        title: 'Karibu WSendy!',
+        description: 'Umeingia kwa mafanikio kwa kutumia Google.',
       });
       router.push('/dashboard');
     } catch (error: any) {
       console.error(error);
       toast({
         variant: 'destructive',
-        title: 'Login Error',
+        title: 'Hitilafu ya Kuingia',
         description: error.message || 'Haikuweza kuingia na Google. Jaribu tena.',
       });
     } finally {
@@ -61,7 +60,7 @@ export default function LoginPage() {
     } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'Login Error',
+        title: 'Hitilafu ya Kuingia',
         description: 'Email au password si sahihi.',
       });
     } finally {
@@ -77,15 +76,15 @@ export default function LoginPage() {
             <MessageCircle className="h-10 w-10 text-primary" />
             <h1 className="text-4xl font-bold text-primary tracking-tighter">WSendy</h1>
           </div>
-          <CardTitle className="text-2xl font-bold">Ingia</CardTitle>
+          <CardTitle className="text-2xl font-bold text-foreground">Ingia Sasa</CardTitle>
           <CardDescription>
-            Tumia akaunti yako kuendelea.
+            Karibu WSendy - Platform yako ya kijamii.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <form onSubmit={handleEmailLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Barua Pepe (Email)</Label>
               <Input
                 id="email"
                 type="email"
@@ -96,7 +95,7 @@ export default function LoginPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Nywila (Password)</Label>
               <Input 
                 id="password" 
                 type="password" 
@@ -105,9 +104,9 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button type="submit" className="w-full font-semibold" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Ingia na Email
+              Ingia
             </Button>
           </form>
           
@@ -116,22 +115,32 @@ export default function LoginPage() {
               <span className="w-full border-t" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">Au tumia</span>
+              <span className="bg-background px-2 text-muted-foreground font-medium">Au tumia</span>
             </div>
           </div>
 
-          <Button variant="outline" type="button" className="w-full border-primary/30 hover:bg-primary/5" onClick={handleGoogleLogin} disabled={loading}>
-            <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
-              <path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path>
-            </svg>
-            Ingia na Google Account
+          <Button variant="outline" type="button" className="w-full border-primary/30 hover:bg-primary/5 font-semibold" onClick={handleGoogleLogin} disabled={loading}>
+            {!loading ? (
+              <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
+                <path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path>
+              </svg>
+            ) : (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            )}
+            Ingia na Google (Gmail)
           </Button>
 
-          <div className="mt-4 text-center text-sm">
+          <div className="mt-6 text-center text-sm text-muted-foreground">
             Huna akaunti?{' '}
-            <Link href="/register" className="underline font-semibold text-primary">
-              Jisajili hapa bure
+            <Link href="/register" className="underline font-bold text-primary">
+              Jisajili Bure hapa
             </Link>
+          </div>
+          
+          <div className="mt-4 pt-4 border-t text-center">
+            <p className="text-[10px] text-muted-foreground italic">
+              Imetengenezwa na Kabonge General & Service
+            </p>
           </div>
         </CardContent>
       </Card>

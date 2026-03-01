@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { LogOut, MessageCircle, Settings, User as UserIcon } from 'lucide-react';
+import { LogOut, MessageCircle, Settings, User as UserIcon, ShieldCheck } from 'lucide-react';
 import { navItems, type NavItem } from '@/components/nav-items';
 import { useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -32,32 +32,39 @@ import { cn } from '@/lib/utils';
 export function AppSidebar() {
   const pathname = usePathname();
   const { isMobile } = useSidebar();
-  const { user } = useUser();
+  const { user, loading } = useUser();
   const auth = useAuth();
   const router = useRouter();
 
   const handleLogout = async () => {
     if (!auth) return;
-    await signOut(auth);
-    router.push('/login');
+    try {
+      await signOut(auth);
+      router.push('/login');
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
   };
 
   return (
     <Sidebar
       variant="sidebar"
       collapsible="icon"
-      className="group-data-[variant=sidebar]:border-r"
+      className="group-data-[variant=sidebar]:border-r shadow-xl"
     >
-      <SidebarHeader className="h-14 p-2 flex items-center">
-        <div className="flex items-center gap-2 w-full">
+      <SidebarHeader className="h-16 p-2 flex items-center border-b">
+        <div className="flex items-center gap-2 w-full px-2">
           <Button variant="ghost" size="icon" className="shrink-0" asChild>
             <Link href="/dashboard">
               <MessageCircle className="size-6 text-primary" />
             </Link>
           </Button>
-          <span className="text-xl font-bold text-primary group-data-[collapsible=icon]:hidden">
-            WSendy
-          </span>
+          <div className="flex flex-col group-data-[collapsible=icon]:hidden overflow-hidden">
+            <span className="text-xl font-bold text-primary leading-tight">WSendy</span>
+            <span className="text-[9px] text-muted-foreground uppercase tracking-widest font-semibold truncate">
+              Kabonge General
+            </span>
+          </div>
         </div>
         {!isMobile && (
           <div className="group-data-[collapsible=icon]:-translate-x-12">
@@ -89,7 +96,7 @@ export function AppSidebar() {
                         isActive ? 'text-primary' : 'text-muted-foreground'
                       )}
                     />
-                    <span className="group-data-[collapsible=icon]:hidden">
+                    <span className="group-data-[collapsible=icon]:hidden font-medium">
                       {item.label}
                     </span>
                   </Link>
@@ -99,51 +106,59 @@ export function AppSidebar() {
           })}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="p-2">
-        {user ? (
+      <SidebarFooter className="p-2 border-t">
+        {loading ? (
+          <div className="flex items-center justify-center p-4">
+             <span className="animate-pulse text-xs text-muted-foreground">Loading...</span>
+          </div>
+        ) : user ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
-                className="w-full justify-start gap-2 p-2 h-auto"
+                className="w-full justify-start gap-2 p-2 h-auto hover:bg-primary/5 transition-colors"
               >
-                <Avatar className="size-8">
+                <Avatar className="size-8 ring-2 ring-primary/20">
                   <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} data-ai-hint="person portrait" />
-                  <AvatarFallback>
+                  <AvatarFallback className="bg-primary/10 text-primary">
                     {user.displayName?.charAt(0) || <UserIcon className="size-4" />}
                   </AvatarFallback>
                 </Avatar>
                 <div className="text-left group-data-[collapsible=icon]:hidden">
-                  <p className="font-medium text-sm truncate max-w-[120px]">{user.displayName || 'Mtumiaji'}</p>
-                  <p className="text-xs text-muted-foreground truncate max-w-[120px]">
+                  <p className="font-bold text-sm truncate max-w-[120px]">{user.displayName || 'Mtumiaji'}</p>
+                  <p className="text-[10px] text-muted-foreground truncate max-w-[120px]">
                     {user.email}
                   </p>
                 </div>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56 mb-2" side="top" align="start">
-              <DropdownMenuLabel>Akaunti Yangu</DropdownMenuLabel>
+              <DropdownMenuLabel>Akaunti ya WSendy</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link href="/profile">
                   <UserIcon className="mr-2 h-4 w-4" />
-                  <span>Profile</span>
+                  <span>Profile Yangu</span>
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <Settings className="mr-2 h-4 w-4" />
                 <span>Mipangilio</span>
               </DropdownMenuItem>
+              <DropdownMenuItem className="text-accent">
+                <ShieldCheck className="mr-2 h-4 w-4" />
+                <span>Msaada wa Kiufundi</span>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout}>
+              <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:bg-destructive/10">
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Toka Nje</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
-          <Button variant="default" className="w-full" asChild>
-            <Link href="/login">Ingia</Link>
+          <Button variant="default" className="w-full shadow-lg" asChild>
+            <Link href="/login">Ingia Sasa</Link>
           </Button>
         )}
       </SidebarFooter>
