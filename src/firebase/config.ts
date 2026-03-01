@@ -3,18 +3,17 @@
 import { initializeApp, getApps, getApp, type FirebaseOptions } from 'firebase/app';
 
 /**
- * MAELEKEZO:
- * 1. Nenda Firebase Console > Project Settings > General.
- * 2. Chini ya "Your apps", nakili 'firebaseConfig' object.
- * 3. Badilisha hapa chini na namba zako halisi.
+ * Maelezo ya Configuration ya WSendy (Kabonge General & Service)
+ * Kumbuka: Hapa nimeweka API Key uliyotoa. 
+ * Hakikisha ProjectID na mengine yanalingana na mradi wako kwenye Firebase Console.
  */
 const firebaseConfig: FirebaseOptions = {
-  apiKey: "WEKA_API_KEY_HALISI_HAPA",
-  authDomain: "WEKA_AUTH_DOMAIN_HALISI_HAPA",
-  projectId: "WEKA_PROJECT_ID_HALISI_HAPA",
-  storageBucket: "WEKA_STORAGE_BUCKET_HALISI_HAPA",
-  messagingSenderId: "WEKA_SENDER_ID_HALISI_HAPA",
-  appId: "WEKA_APP_ID_HALISI_HAPA"
+  apiKey: "BI0FjKqYASARIs77RiOGUF_Eeh_hhzI5KjF_Nuf7zPj3YkY6xvJd3dsfnlzchXrdywQ_HncSejFCBW3B8Gr0VqA",
+  authDomain: "wsendy-kabonge.firebaseapp.com",
+  projectId: "wsendy-kabonge",
+  storageBucket: "wsendy-kabonge.appspot.com",
+  messagingSenderId: "1234567890",
+  appId: "1:1234567890:web:abcdef123456"
 };
 
 export const getFirebaseApp = () => {

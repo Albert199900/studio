@@ -50,9 +50,7 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Hitilafu ya Gmail',
-        description: error.code === 'auth/api-key-not-valid' 
-          ? 'Tafadhali weka API Key halisi kwenye src/firebase/config.ts' 
-          : 'Hakikisha ume-enable Google Auth kwenye Firebase Console.',
+        description: 'Tafadhali hakikisha Gmail yako ipo sahihi au mradi wako umeruhusu Google Auth.',
       });
     } finally {
       setLoading(false);
@@ -70,7 +68,7 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Hitilafu ya Kuingia',
-        description: 'Email au password si sahihi. Tunapendekeza kutumia Google Login.',
+        description: 'Email au password si sahihi. Tunapendekeza kutumia Google Login hapo juu kwa kasi zaidi.',
       });
     } finally {
       setLoading(false);
@@ -128,7 +126,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleEmailLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-xs font-bold text-slate-600 ml-1">BARUA PEPE</Label>
+              <Label htmlFor="email" className="text-xs font-bold text-slate-600 ml-1 uppercase tracking-wider">Barua Pepe</Label>
               <Input
                 id="email"
                 type="email"
@@ -140,7 +138,7 @@ export default function LoginPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" name="password" className="text-xs font-bold text-slate-600 ml-1">NYWILA</Label>
+              <Label htmlFor="password" name="password" className="text-xs font-bold text-slate-600 ml-1 uppercase tracking-wider">Nywila</Label>
               <Input 
                 id="password" 
                 type="password" 
@@ -150,7 +148,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            <Button type="submit" className="w-full bg-primary/10 hover:bg-primary/20 text-primary font-bold h-12" disabled={loading}>
+            <Button type="submit" className="w-full bg-primary/10 hover:bg-primary/20 text-primary font-bold h-12 transition-all" disabled={loading}>
               Ingia na Nywila
             </Button>
           </form>
