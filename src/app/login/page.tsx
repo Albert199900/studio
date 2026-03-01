@@ -50,7 +50,7 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Hitilafu ya Gmail',
-        description: 'Haikuweza kuingia na Google. Hakikisha umeunganisha Firebase na ume-enable Google Auth.',
+        description: 'Hakikisha ume-enable Google Auth kwenye Firebase Console na API Key ni sahihi.',
       });
     } finally {
       setLoading(false);

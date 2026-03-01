@@ -3,16 +3,16 @@
 import { initializeApp, getApps, getApp, type FirebaseOptions } from 'firebase/app';
 
 /**
- * MUHIMU: Badilisha thamani hizi hapa chini na zile unazopata 
- * kutoka kwenye Firebase Console yako (Project Settings).
+ * MUHIMU: Nakili taarifa hizi kutoka kwenye Firebase Console yako:
+ * Project Settings > General > Your apps > Firebase SDK snippet > Config
  */
 const firebaseConfig: FirebaseOptions = {
-  apiKey: "WEKA_API_KEY_YAKO_HAPA",
-  authDomain: "WEKA_AUTH_DOMAIN_YAKO_HAPA",
-  projectId: "WEKA_PROJECT_ID_YAKO_HAPA",
-  storageBucket: "WEKA_STORAGE_BUCKET_YAKO_HAPA",
-  messagingSenderId: "WEKA_SENDER_ID_YAKO_HAPA",
-  appId: "WEKA_APP_ID_YAKO_HAPA"
+  apiKey: "WEKA_API_KEY_HALISI_HAPA",
+  authDomain: "WEKA_AUTH_DOMAIN_HALISI_HAPA",
+  projectId: "WEKA_PROJECT_ID_HALISI_HAPA",
+  storageBucket: "WEKA_STORAGE_BUCKET_HALISI_HAPA",
+  messagingSenderId: "WEKA_SENDER_ID_HALISI_HAPA",
+  appId: "WEKA_APP_ID_HALISI_HAPA"
 };
 
 export const getFirebaseApp = () => {

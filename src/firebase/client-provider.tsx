@@ -14,24 +14,23 @@ import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 export const FirebaseClientProvider = ({ children }: { children: ReactNode }) => {
   const { app, firestore, auth } = useMemo(() => {
-    const app = getFirebaseApp();
+    const appInstance = getFirebaseApp();
     
-    // Tunapata instance za huduma
     let firestoreInstance;
     try {
-      // Tunajaribu kuanzisha na offline persistence kwa ajili ya kasi
-      firestoreInstance = initializeFirestore(app, {
+      // Tunajaribu kuanzisha na offline persistence kwa ajili ya kasi (Offline-first)
+      firestoreInstance = initializeFirestore(appInstance, {
         localCache: persistentLocalCache({
           tabManager: persistentMultipleTabManager()
         })
       });
     } catch (e) {
-      // Ikiwa tayari imeshaanzishwa (k.m. wakati wa hot reload), tunaitumia iliyopo
-      firestoreInstance = getFirestore(app);
+      // Ikiwa tayari imeshaanzishwa, tunaitumia iliyopo ili kuzuia error
+      firestoreInstance = getFirestore(appInstance);
     }
 
-    const authInstance = getAuth(app);
-    return { app, firestore: firestoreInstance, auth: authInstance };
+    const authInstance = getAuth(appInstance);
+    return { app: appInstance, firestore: firestoreInstance, auth: authInstance };
   }, []);
 
   return (
