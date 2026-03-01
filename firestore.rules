@@ -1,0 +1,113 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * CORE PHILOSOPHY:
+     * This ruleset implements a strict participant-based security model for a private messaging application. 
+     * It prioritizes "Authorization Independence" by leveraging denormalized user IDs (userOneId, userTwoId) 
+     * within documents to avoid costly and slow cross-document lookups (get() calls).
+     *
+     * DATA STRUCTURE:
+     * - /user_profiles/{userId}: Publicly readable profiles managed by the individual owners.
+     * - /conversations/{conversationId}: Private chat metadata shared between exactly two participants.
+     * - /conversations/{conversationId}/messages/{messageId}: Individual messages within a chat.
+     * - /conversations/{conversationId}/reports/{reportId}: AI-generated summaries of chat history.
+     *
+     * KEY SECURITY DECISIONS:
+     * 1. Public Read/Owner Write for Profiles: User profiles are discoverable by everyone, but only the owner can modify them.
+     * 2. Participant-Only Access: Conversations and their sub-data (messages/reports) are strictly limited to the 
+     *    two users identified in the document's participant fields.
+     * 3. Relational Integrity: On creation, rules enforce that the authenticated user matches the sender/creator field.
+     * 4. Denormalization for Performance: Messages and Reports must contain the parent conversation's participant IDs 
+     *    to allow for immediate authorization without querying the parent conversation document.
+     * 5. Immutability: Critical relational fields (like who is in a conversation) are protected from modification after creation.
+     */
+
+    // --- Helper Functions ---
+
+    /** Checks if the request is from a signed-in user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** Checks if the signed-in user matches the provided ID. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** Checks ownership specifically for update/delete operations where the document must exist. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** Checks if the user is one of the two participants in a conversation document. */
+    function isParticipant(data) {
+      return isSignedIn() && (request.auth.uid == data.userOneId || request.auth.uid == data.userTwoId);
+    }
+
+    /** Checks if the user is one of the two participants using denormalized fields in subcollections. */
+    function isSubParticipant(data) {
+      return isSignedIn() && (request.auth.uid == data.conversationUserOneId || request.auth.uid == data.conversationUserTwoId);
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for user profile documents. Publicly readable, but only the owner can manage their data.
+     * @path /user_profiles/{userId}
+     * @allow (get) Any user can view a profile. (create) User 'abc' can create /user_profiles/abc.
+     * @deny (create) User 'abc' trying to create /user_profiles/xyz.
+     * @principle Path-based ownership for writes with public read access.
+     */
+    match /user_profiles/{userId} {
+      allow get, list: if true;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for private conversations. Restricted to the two participants defined in the document.
+     * @path /conversations/{conversationId}
+     * @allow (get) Participant 'userA' can view the conversation. (update) Participant can update lastMessageText.
+     * @deny (list) Non-participant trying to list all conversations.
+     * @principle Closed collaborator model using participant ID checks.
+     */
+    match /conversations/{conversationId} {
+      allow get, list: if isParticipant(resource.data);
+      allow create: if isParticipant(request.resource.data);
+      allow update: if isParticipant(resource.data) && request.resource.data.userOneId == resource.data.userOneId && request.resource.data.userTwoId == resource.data.userTwoId;
+      allow delete: if isParticipant(resource.data);
+    }
+
+    /**
+     * @description Rules for individual messages. Requires denormalized conversation participant IDs.
+     * @path /conversations/{conversationId}/messages/{messageId}
+     * @allow (create) Participant 'userA' sends a message with senderId 'userA'.
+     * @deny (create) Participant 'userA' sends a message with senderId 'userB'.
+     * @principle Denormalization for authorization independence and relational integrity.
+     */
+    match /conversations/{conversationId}/messages/{messageId} {
+      allow get, list: if isSubParticipant(resource.data);
+      allow create: if isSubParticipant(request.resource.data) && request.resource.data.senderId == request.auth.uid;
+      allow update: if isSubParticipant(resource.data) && request.resource.data.senderId == resource.data.senderId;
+      allow delete: if isSubParticipant(resource.data) && resource.data.senderId == request.auth.uid;
+    }
+
+    /**
+     * @description Rules for AI-generated reports. Accessible only by the participants of the parent conversation.
+     * @path /conversations/{conversationId}/reports/{reportId}
+     * @allow (get) Participant 'userA' views a report for their conversation.
+     * @deny (create) Non-participant user 'userC' attempts to generate a report for 'userA' and 'userB'.
+     * @principle Shared access restricted to authorized conversation members.
+     */
+    match /conversations/{conversationId}/reports/{reportId} {
+      allow get, list: if isSubParticipant(resource.data);
+      allow create: if isSubParticipant(request.resource.data) && request.resource.data.generatedByUserId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isSubParticipant(resource.data);
+    }
+
+  }
+}
