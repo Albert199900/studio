@@ -5,7 +5,7 @@ import { initializeApp, getApps, getApp, type FirebaseOptions } from 'firebase/a
 
 /**
  * Configuration ya WSendy - Kabonge General & Service
- * Hakikisha API Key na Sender ID ni sahihi kutoka Firebase Console.
+ * Funguo halisi zilizotolewa na mtumiaji.
  */
 const firebaseConfig: FirebaseOptions = {
   apiKey: "BI0FjKqYASARIs77RiOGUF_Eeh_hhzI5KjF_Nuf7zPj3YkY6xvJd3dsfnlzchXrdywQ_HncSejFCBW3B8Gr0VqA".trim(),

@@ -1,16 +1,18 @@
+
 'use client';
 
-import { useMemoFirebase, useCollection, useFirestore } from '@/firebase';
+import { useMemoFirebase, useCollection, useFirestore, useUser } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Heart, MessageCircle, Share2, Loader2 } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Loader2, LogIn } from 'lucide-react';
 import Link from 'next/link';
 import { Post } from '@/lib/types';
 
 export default function DashboardPage() {
   const db = useFirestore();
+  const { user } = useUser();
 
   const postsQuery = useMemoFirebase(() => {
     if (!db) return null;
@@ -31,10 +33,27 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-6 max-w-2xl mx-auto">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Maudhui Mapya</h1>
-        <Button asChild size="sm">
-          <Link href="/profile">Weka Post Mpya</Link>
-        </Button>
+        {user ? (
+          <Button asChild size="sm">
+            <Link href="/profile">Weka Post Mpya</Link>
+          </Button>
+        ) : (
+          <Button asChild size="sm" variant="outline" className="gap-2">
+            <Link href="/login"><LogIn className="h-4 w-4" /> Ingia kuweka Post</Link>
+          </Button>
+        )}
       </div>
+
+      {!user && (
+        <Card className="bg-primary/10 border-primary/20 p-4 text-center">
+          <p className="text-sm font-medium text-primary-foreground bg-primary py-2 px-4 rounded-full inline-block mb-2">
+            Karibu WSendy!
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Unaweza kutazama maudhui haya. <Link href="/login" className="text-primary font-bold underline">Ingia sasa</Link> ili uweze kupenda (Like) na kuchat na marafiki.
+          </p>
+        </Card>
+      )}
 
       {posts?.length === 0 && (
         <Card className="p-8 text-center text-muted-foreground">
@@ -43,7 +62,7 @@ export default function DashboardPage() {
       )}
 
       {posts?.map((post) => (
-        <Card key={post.id} className="overflow-hidden">
+        <Card key={post.id} className="overflow-hidden border-none shadow-md">
           <CardHeader className="p-4 flex flex-row items-center gap-3">
             <Avatar className="h-10 w-10">
               <AvatarImage src={`https://picsum.photos/seed/${post.creatorId}/100/100`} alt={post.creatorName} data-ai-hint="person portrait" />
@@ -68,17 +87,19 @@ export default function DashboardPage() {
               <video
                 src={post.url}
                 controls
+                autoPlay={false}
+                muted
                 className="w-full aspect-video"
               />
             )}
           </CardContent>
           <CardFooter className="flex flex-col items-start p-4 gap-3">
             <div className="flex items-center gap-4 w-full">
-              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-red-500">
-                <Heart className="h-5 w-5" />
+              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-red-500" asChild={!user}>
+                {user ? <Heart className="h-5 w-5" /> : <Link href="/login"><Heart className="h-5 w-5" /></Link>}
               </Button>
-              <Button variant="ghost" size="icon" className="text-muted-foreground">
-                <MessageCircle className="h-5 w-5" />
+              <Button variant="ghost" size="icon" className="text-muted-foreground" asChild={!user}>
+                {user ? <MessageCircle className="h-5 w-5" /> : <Link href="/login"><MessageCircle className="h-5 w-5" /></Link>}
               </Button>
               <Button variant="ghost" size="icon" className="text-muted-foreground ml-auto">
                 <Share2 className="h-5 w-5" />
@@ -91,6 +112,14 @@ export default function DashboardPage() {
           </CardFooter>
         </Card>
       ))}
+      
+      {!user && posts && posts.length > 0 && (
+        <div className="text-center py-8">
+          <Button asChild size="lg" className="rounded-full px-12 shadow-xl animate-bounce">
+            <Link href="/register">Jiunge kuona zaidi</Link>
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

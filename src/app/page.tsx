@@ -1,5 +1,7 @@
+
 import { redirect } from 'next/navigation';
 
 export default function HomePage() {
-  redirect('/login');
+  // Badala ya kulazimisha login, tunawapeleka kwenye dashboard/feed kwanza
+  redirect('/dashboard');
 }
