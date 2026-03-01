@@ -18,15 +18,15 @@ export const FirebaseClientProvider = ({ children }: { children: ReactNode }) =>
     
     let firestoreInstance;
     try {
-      // Tunajaribu kuanzisha na offline persistence kwa ajili ya kasi (Offline-first)
+      // Tunatumia getFirestore kwanza kuona kama tayari imeshaanzishwa
+      firestoreInstance = getFirestore(appInstance);
+    } catch (e) {
+      // Ikiwa haijaanzishwa, tunaianzisha na caching kwa ajili ya kasi (Offline-first)
       firestoreInstance = initializeFirestore(appInstance, {
         localCache: persistentLocalCache({
           tabManager: persistentMultipleTabManager()
         })
       });
-    } catch (e) {
-      // Ikiwa tayari imeshaanzishwa, tunaitumia iliyopo ili kuzuia error
-      firestoreInstance = getFirestore(appInstance);
     }
 
     const authInstance = getAuth(appInstance);

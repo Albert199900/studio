@@ -50,7 +50,9 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Hitilafu ya Gmail',
-        description: 'Hakikisha ume-enable Google Auth kwenye Firebase Console na API Key ni sahihi.',
+        description: error.code === 'auth/api-key-not-valid' 
+          ? 'Tafadhali weka API Key halisi kwenye src/firebase/config.ts' 
+          : 'Hakikisha ume-enable Google Auth kwenye Firebase Console.',
       });
     } finally {
       setLoading(false);

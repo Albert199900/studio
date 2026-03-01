@@ -3,8 +3,10 @@
 import { initializeApp, getApps, getApp, type FirebaseOptions } from 'firebase/app';
 
 /**
- * MUHIMU: Nakili taarifa hizi kutoka kwenye Firebase Console yako:
- * Project Settings > General > Your apps > Firebase SDK snippet > Config
+ * MAELEKEZO:
+ * 1. Nenda Firebase Console > Project Settings > General.
+ * 2. Chini ya "Your apps", nakili 'firebaseConfig' object.
+ * 3. Badilisha hapa chini na namba zako halisi.
  */
 const firebaseConfig: FirebaseOptions = {
   apiKey: "WEKA_API_KEY_HALISI_HAPA",
