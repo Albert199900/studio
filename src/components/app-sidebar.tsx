@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Sidebar,
   SidebarContent,
@@ -23,14 +23,24 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { LogOut, MessageCircle, Settings } from 'lucide-react';
+import { LogOut, MessageCircle, Settings, User as UserIcon } from 'lucide-react';
 import { navItems, type NavItem } from '@/components/nav-items';
-import { mockCurrentUser } from '@/lib/data';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
 import { cn } from '@/lib/utils';
 
 export function AppSidebar() {
   const pathname = usePathname();
   const { isMobile } = useSidebar();
+  const { user } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    if (!auth) return;
+    await signOut(auth);
+    router.push('/login');
+  };
 
   return (
     <Sidebar
@@ -45,7 +55,7 @@ export function AppSidebar() {
               <MessageCircle className="size-6 text-primary" />
             </Link>
           </Button>
-          <span className="text-lg font-semibold text-primary group-data-[collapsible=icon]:hidden">
+          <span className="text-xl font-bold text-primary group-data-[collapsible=icon]:hidden">
             WSendy
           </span>
         </div>
@@ -90,42 +100,52 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              className="w-full justify-start gap-2 p-2 h-auto"
-            >
-              <Avatar className="size-8">
-                <AvatarImage src={mockCurrentUser.avatarUrl} alt={mockCurrentUser.name} data-ai-hint="person portrait" />
-                <AvatarFallback>
-                  {mockCurrentUser.name.charAt(0)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="text-left group-data-[collapsible=icon]:hidden">
-                <p className="font-medium text-sm">{mockCurrentUser.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {mockCurrentUser.email}
-                </p>
-              </div>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-56 mb-2" side="top" align="start">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <Settings className="mr-2 h-4 w-4" />
-              <span>Settings</span>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/login">
+        {user ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="w-full justify-start gap-2 p-2 h-auto"
+              >
+                <Avatar className="size-8">
+                  <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} data-ai-hint="person portrait" />
+                  <AvatarFallback>
+                    {user.displayName?.charAt(0) || <UserIcon className="size-4" />}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="text-left group-data-[collapsible=icon]:hidden">
+                  <p className="font-medium text-sm truncate max-w-[120px]">{user.displayName || 'Mtumiaji'}</p>
+                  <p className="text-xs text-muted-foreground truncate max-w-[120px]">
+                    {user.email}
+                  </p>
+                </div>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56 mb-2" side="top" align="start">
+              <DropdownMenuLabel>Akaunti Yangu</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/profile">
+                  <UserIcon className="mr-2 h-4 w-4" />
+                  <span>Profile</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Settings className="mr-2 h-4 w-4" />
+                <span>Mipangilio</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
-                <span>Log out</span>
-              </Link>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+                <span>Toka Nje</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <Button variant="default" className="w-full" asChild>
+            <Link href="/login">Ingia</Link>
+          </Button>
+        )}
       </SidebarFooter>
     </Sidebar>
   );

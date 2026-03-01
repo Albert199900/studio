@@ -1,12 +1,32 @@
+'use client';
 
-import { mockPosts } from '@/lib/data';
+import { useMemoFirebase, useCollection, useFirestore } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Heart, MessageCircle, Share2 } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { Post } from '@/lib/types';
 
 export default function DashboardPage() {
+  const db = useFirestore();
+
+  const postsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'posts'), orderBy('timestamp', 'desc'));
+  }, [db]);
+
+  const { data: posts, loading } = useCollection<Post>(postsQuery);
+
+  if (loading) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6 max-w-2xl mx-auto">
       <div className="flex items-center justify-between">
@@ -16,7 +36,13 @@ export default function DashboardPage() {
         </Button>
       </div>
 
-      {mockPosts.map((post) => (
+      {posts?.length === 0 && (
+        <Card className="p-8 text-center text-muted-foreground">
+          Hakuna posts zozote kwa sasa. Kuwa wa kwanza kuweka!
+        </Card>
+      )}
+
+      {posts?.map((post) => (
         <Card key={post.id} className="overflow-hidden">
           <CardHeader className="p-4 flex flex-row items-center gap-3">
             <Avatar className="h-10 w-10">
