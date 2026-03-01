@@ -4,9 +4,9 @@
 import { initializeApp, getApps, getApp, type FirebaseOptions } from 'firebase/app';
 
 /**
- * MUHIMU: Ikiwa unapata 'api-key-not-valid', tafadhali hakikisha apiKey yako
- * inaanza na herufi 'AIza'. Ile uliyotuma 'BI0Fj...' inaonekana siyo sahihi.
- * Unaipata kwenye Firebase Console -> Project Settings.
+ * MUHIMU: Ikiwa unapata 'auth/api-key-not-valid', tafadhali hakikisha apiKey yako
+ * inaanza na herufi 'AIza'. Ile uliyotuma 'BI0Fj...' inaonekana siyo 'Web API Key'.
+ * Unaipata kwenye Firebase Console -> Project Settings -> General.
  */
 const firebaseConfig: FirebaseOptions = {
   apiKey: "BI0FjKqYASARIs77RiOGUF_Eeh_hhzI5KjF_Nuf7zPj3YkY6xvJd3dsfnlzchXrdywQ_HncSejFCBW3B8Gr0VqA".trim(),
