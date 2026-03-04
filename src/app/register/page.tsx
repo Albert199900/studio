@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MessageCircle, Loader2, Phone, Mail, ArrowLeft, Timer, ShieldCheck } from 'lucide-react';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useFirestore } from '@/firebase';
 import { 
   createUserWithEmailAndPassword, 
   updateProfile, 
@@ -23,12 +23,14 @@ import {
   RecaptchaVerifier,
   ConfirmationResult
 } from 'firebase/auth';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
 export default function RegisterPage() {
   const auth = useAuth();
+  const db = useFirestore();
   const { user, loading: authLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
@@ -79,27 +81,33 @@ export default function RegisterPage() {
 
   const formatPhoneForFirebase = (phone: string) => {
     let cleaned = phone.trim().replace(/\D/g, '');
-    if (cleaned.startsWith('0')) {
+    if (cleaned.startsWith('0') && cleaned.length === 10) {
       return `+255${cleaned.substring(1)}`;
     }
     if (cleaned.length === 9) {
       return `+255${cleaned}`;
     }
-    if (cleaned.startsWith('255') && cleaned.length >= 10) {
-      return `+${cleaned}`;
-    }
-    if (!cleaned.startsWith('+') && cleaned.length > 0) {
-       return `+255${cleaned}`;
-    }
-    return cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
+    return phone.startsWith('+') ? phone : `+255${cleaned}`;
   };
 
   const handleGoogleLogin = async () => {
-    if (!auth) return;
+    if (!auth || !db) return;
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+
+      // Hifadhi wasifu kwenye Firestore
+      await setDoc(doc(db, 'user_profiles', user.uid), {
+        id: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+        profilePictureUrl: user.photoURL,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }, { merge: true });
+
       router.push('/dashboard');
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Hitilafu', description: 'Google login imeshindikana.' });
@@ -120,8 +128,8 @@ export default function RegisterPage() {
       const result = await signInWithPhoneNumber(auth, formattedPhone, verifier);
       setConfirmationResult(result);
       setShowOtp(true);
-      setTimer(40); // Sekunde 40 zinaanza kuhesabu
-      toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
+      setTimer(40);
+      toast({ title: 'OTP Imetumwa', description: `Imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Hitilafu', description: 'Hakikisha namba ni sahihi (mfano: 0755...)' });
     } finally {
@@ -131,14 +139,25 @@ export default function RegisterPage() {
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!confirmationResult) return;
+    if (!confirmationResult || !db) return;
     setLoading(true);
     try {
-      await confirmationResult.confirm(verificationCode);
+      const result = await confirmationResult.confirm(verificationCode);
+      const user = result.user;
+
+      // Hifadhi wasifu mpya
+      await setDoc(doc(db, 'user_profiles', user.uid), {
+        id: user.uid,
+        displayName: `Creator ${user.phoneNumber?.slice(-4)}`,
+        phoneNumber: user.phoneNumber,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }, { merge: true });
+
       toast({ title: 'Hongera!', description: 'Karibu WSendy.' });
       router.push('/dashboard');
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Hitilafu', description: 'OTP haipo sahihi. Firebase hutumia namba 6 kwa usalama.' });
+      toast({ variant: 'destructive', title: 'Hitilafu', description: 'OTP haipo sahihi. Jaribu tena.' });
     } finally {
       setLoading(false);
     }
@@ -146,14 +165,25 @@ export default function RegisterPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth) return;
+    if (!auth || !db) return;
     setLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(userCredential.user, { displayName: name });
+      const user = userCredential.user;
+      await updateProfile(user, { displayName: name });
+
+      // Hifadhi wasifu
+      await setDoc(doc(db, 'user_profiles', user.uid), {
+        id: user.uid,
+        email: email,
+        displayName: name,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
       router.push('/dashboard');
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Mchakato umeshindikana.' });
+      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Mchakato wa kujisajili umeshindikana.' });
     } finally {
       setLoading(false);
     }
@@ -195,9 +225,9 @@ export default function RegisterPage() {
               {!showOtp ? (
                 <form onSubmit={handlePhoneSubmit} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-2">Namba ya Simu</Label>
+                    <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-2">Namba ya Simu Afrika</Label>
                     <Input id="phoneNumber" type="tel" placeholder="0755 050 494" className="bg-slate-50 border-none h-14 rounded-2xl text-lg px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
-                    <p className="text-[10px] text-slate-400 font-bold ml-2">Anza na 07... au 06...</p>
+                    <p className="text-[10px] text-slate-400 font-bold ml-2">Anza na 07... au 06... App itaweka +255</p>
                   </div>
                   <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Pata OTP Sasa</Button>
                 </form>
@@ -205,9 +235,9 @@ export default function RegisterPage() {
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
                   <div className="space-y-2">
                     <div className="flex justify-between items-center ml-2">
-                      <Label htmlFor="otp" className="text-xs font-bold text-slate-500 uppercase tracking-wider">Namba ya Siri</Label>
+                      <Label htmlFor="otp" className="text-xs font-bold text-slate-500 uppercase tracking-wider">Weka Namba ya Siri</Label>
                       {timer > 0 && (
-                        <div className="flex items-center gap-1 text-[11px] font-black text-red-600 animate-pulse bg-red-50 px-2 py-0.5 rounded-full">
+                        <div className="flex items-center gap-1 text-[11px] font-black text-red-600 animate-pulse bg-red-50 px-2 py-0.5 rounded-full border border-red-100">
                           <Timer className="h-3 w-3" /> {timer}s
                         </div>
                       )}
@@ -242,7 +272,7 @@ export default function RegisterPage() {
           
           <div className="pt-6 border-t border-slate-50 text-center flex flex-col items-center gap-2">
             <div className="flex items-center gap-1 text-accent font-black text-[10px] uppercase tracking-widest">
-              <ShieldCheck className="h-3 w-3" /> Salama na Kabonge G&S
+              <ShieldCheck className="h-3 w-3" /> Usalama Unasimamiwa na Kabonge G&S
             </div>
           </div>
         </CardContent>
