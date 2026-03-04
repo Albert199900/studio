@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { MessageCircle, Loader2, Facebook, Phone, Mail, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { MessageCircle, Loader2, Facebook, Phone, Mail, ArrowLeft, ShieldCheck, Timer } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { 
   createUserWithEmailAndPassword, 
@@ -43,6 +43,7 @@ export default function RegisterPage() {
   const [verificationCode, setVerificationCode] = useState('');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [showOtp, setShowOtp] = useState(false);
+  const [timer, setTimer] = useState(0);
   
   const recaptchaContainerRef = useRef<HTMLDivElement>(null);
 
@@ -51,6 +52,17 @@ export default function RegisterPage() {
       router.push('/dashboard');
     }
   }, [user, authLoading, router]);
+
+  // Handle countdown timer
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [timer]);
 
   const setupRecaptcha = () => {
     if (!auth || !recaptchaContainerRef.current) return;
@@ -74,6 +86,9 @@ export default function RegisterPage() {
     }
     if (cleaned.length === 9) {
       return `+255${cleaned}`;
+    }
+    if (cleaned.startsWith('255') && cleaned.length >= 12) {
+      return `+${cleaned}`;
     }
     return `+${cleaned}`;
   };
@@ -113,7 +128,7 @@ export default function RegisterPage() {
     if (!auth) return;
     
     if (phoneNumber.length < 9) {
-      toast({ variant: 'destructive', title: 'Namba fupi mno', description: 'Andika namba sahihi.' });
+      toast({ variant: 'destructive', title: 'Namba fupi mno', description: 'Andika namba sahihi (mfano: 0755...)' });
       return;
     }
 
@@ -125,15 +140,14 @@ export default function RegisterPage() {
       const result = await signInWithPhoneNumber(auth, formattedPhone, verifier);
       setConfirmationResult(result);
       setShowOtp(true);
+      setTimer(40); // Start 40 second countdown
       toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
       console.error('Phone Auth Error:', error);
       toast({ 
         variant: 'destructive', 
         title: 'Hitilafu ya Simu', 
-        description: error.code === 'auth/network-request-failed' 
-          ? 'Tatizo la mtandao. Jaribu tena baada ya sekunde chache.' 
-          : 'Hakikisha namba yako ni sahihi (mfano: 0755...)' 
+        description: 'Hakikisha namba yako ni sahihi (mfano: 0755...)' 
       });
     } finally {
       setLoading(false);
@@ -175,7 +189,6 @@ export default function RegisterPage() {
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-[#F0F2F5] p-4">
-      {/* Invisible ReCAPTCHA container */}
       <div ref={recaptchaContainerRef} className="hidden" />
       
       <Card className="mx-auto max-w-sm w-full shadow-2xl border-none rounded-[2.5rem] overflow-hidden bg-white">
@@ -223,11 +236,25 @@ export default function RegisterPage() {
               ) : (
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="otp" className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-2">Weka namba ya siri uliyotumiwa</Label>
+                    <div className="flex justify-between items-center ml-2">
+                      <Label htmlFor="otp" className="text-xs font-bold text-slate-500 uppercase tracking-wider">Weka OTP hapa</Label>
+                      {timer > 0 && (
+                        <div className="flex items-center gap-1 text-[10px] font-black text-primary animate-pulse">
+                          <Timer className="h-3 w-3" /> {timer}s
+                        </div>
+                      )}
+                    </div>
                     <Input id="otp" type="text" placeholder="XXXXXX" className="bg-slate-50 border-none h-16 rounded-2xl text-center font-black tracking-[1em] text-2xl px-6 focus:ring-2 focus:ring-primary shadow-sm" required value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} />
                   </div>
                   <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Thibitisha Namba</Button>
-                  <Button variant="link" className="w-full text-xs font-bold text-slate-400" onClick={() => setShowOtp(false)}>Badilisha Namba</Button>
+                  <div className="flex flex-col gap-2">
+                    <Button variant="link" className="w-full text-xs font-bold text-slate-400" onClick={() => setShowOtp(false)}>Badilisha Namba</Button>
+                    {timer === 0 && (
+                      <Button variant="outline" className="w-full text-xs font-black rounded-xl border-dashed" onClick={handlePhoneSubmit} disabled={loading}>
+                        Tuma tena OTP
+                      </Button>
+                    )}
+                  </div>
                 </form>
               )}
             </TabsContent>

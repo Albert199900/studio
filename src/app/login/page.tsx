@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { MessageCircle, Loader2, Phone, Mail, Facebook, PlayCircle, Eye, ShieldCheck, ArrowLeft, Download } from 'lucide-react';
+import { MessageCircle, Loader2, Phone, Mail, Facebook, PlayCircle, Eye, ShieldCheck, ArrowLeft, Download, Timer } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { 
   signInWithPopup, 
@@ -42,6 +42,7 @@ export default function LoginPage() {
   const [verificationCode, setVerificationCode] = useState('');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [showOtp, setShowOtp] = useState(false);
+  const [timer, setTimer] = useState(0);
   
   const recaptchaContainerRef = useRef<HTMLDivElement>(null);
 
@@ -50,6 +51,17 @@ export default function LoginPage() {
       router.push('/dashboard');
     }
   }, [user, authLoading, router]);
+
+  // Handle countdown timer
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [timer]);
 
   const handleGoogleLogin = async () => {
     if (!auth) return;
@@ -95,7 +107,6 @@ export default function LoginPage() {
   const setupRecaptcha = () => {
     if (!auth || !recaptchaContainerRef.current) return;
     try {
-      // Clear existing verifier if it exists to avoid network-request-failed on retries
       if ((window as any).recaptchaVerifier) {
         (window as any).recaptchaVerifier.clear();
       }
@@ -103,9 +114,6 @@ export default function LoginPage() {
         size: 'invisible',
         callback: () => {
           console.log('reCAPTCHA solved');
-        },
-        'expired-callback': () => {
-          console.warn('reCAPTCHA expired');
         }
       });
       (window as any).recaptchaVerifier = verifier;
@@ -117,20 +125,17 @@ export default function LoginPage() {
   };
 
   const formatPhoneForFirebase = (phone: string) => {
-    let cleaned = phone.trim().replace(/\D/g, ''); // Ondoa kila kitu kisicho namba
-    // Kama inaanza na 0, badilisha iwe +255
+    let cleaned = phone.trim().replace(/\D/g, '');
     if (cleaned.startsWith('0')) {
       return `+255${cleaned.substring(1)}`;
     }
-    // Kama inaanza na 255 bila +, ongeza +
-    if (cleaned.startsWith('255') && cleaned.length >= 12) {
-      return `+${cleaned}`;
-    }
-    // Kama ni fupi (mfano 755...), ongeza +255
     if (cleaned.length === 9) {
       return `+255${cleaned}`;
     }
-    return `+${cleaned}`; // General fallback
+    if (cleaned.startsWith('255') && cleaned.length >= 12) {
+      return `+${cleaned}`;
+    }
+    return `+${cleaned}`;
   };
 
   const handlePhoneSubmit = async (e: React.FormEvent) => {
@@ -152,15 +157,14 @@ export default function LoginPage() {
       const result = await signInWithPhoneNumber(auth, formattedPhone, verifier);
       setConfirmationResult(result);
       setShowOtp(true);
+      setTimer(40); // Start 40 second countdown
       toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
       console.error('Phone Auth Error:', error);
       toast({ 
         variant: 'destructive', 
         title: 'Hitilafu ya Simu', 
-        description: error.code === 'auth/network-request-failed' 
-          ? 'Tatizo la mtandao au API Key. Hakikisha mtandao upo vizuri.' 
-          : 'Hakikisha namba ni sahihi na huduma ya simu imewashwa Firebase.' 
+        description: 'Hakikisha namba ni sahihi na huduma ya simu imewashwa Firebase.' 
       });
     } finally {
       setLoading(false);
@@ -202,10 +206,8 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen w-full flex-col lg:flex-row bg-[#F0F2F5]">
-      {/* Invisible ReCAPTCHA container */}
       <div ref={recaptchaContainerRef} className="hidden" />
       
-      {/* Visual Content Preview */}
       <div className="hidden lg:flex lg:w-1/2 flex-col p-12 justify-center items-center bg-primary overflow-hidden relative">
         <div className="absolute inset-0 opacity-20 bg-[url('https://picsum.photos/seed/bg/1000/1000')] bg-cover"></div>
         <div className="z-10 w-full max-w-xl space-y-8 text-white">
@@ -254,7 +256,6 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Login Form Section */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md">
           <div className="flex justify-between items-center mb-6">
@@ -319,18 +320,32 @@ export default function LoginPage() {
                           value={phoneNumber} 
                           onChange={(e) => setPhoneNumber(e.target.value)} 
                         />
-                        <p className="text-[10px] text-slate-400 ml-2 font-bold italic">Andika namba yako ya kawaida (mfano 07... au 06...)</p>
+                        <p className="text-[10px] text-slate-400 ml-2 font-bold italic">Andika namba yako ya kawaida (mfano 07...)</p>
                       </div>
                       <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Pata OTP</Button>
                     </form>
                   ) : (
                     <form onSubmit={handleVerifyOtp} className="space-y-4">
                       <div className="space-y-2">
-                        <Label htmlFor="otp" className="text-xs font-bold text-slate-500 uppercase ml-2">Weka OTP hapa</Label>
+                        <div className="flex justify-between items-center ml-2">
+                           <Label htmlFor="otp" className="text-xs font-bold text-slate-500 uppercase">Weka OTP hapa</Label>
+                           {timer > 0 && (
+                             <div className="flex items-center gap-1 text-[10px] font-black text-primary animate-pulse">
+                               <Timer className="h-3 w-3" /> {timer}s
+                             </div>
+                           )}
+                        </div>
                         <Input id="otp" type="text" placeholder="XXXXXX" className="bg-slate-50 border-none h-16 rounded-2xl text-center font-black tracking-[1em] text-2xl px-6 focus:ring-2 focus:ring-primary shadow-sm" required value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} />
                       </div>
                       <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Thibitisha OTP</Button>
-                      <Button variant="link" className="w-full text-xs font-bold text-slate-400" onClick={() => setShowOtp(false)}>Badilisha Namba</Button>
+                      <div className="flex flex-col gap-2">
+                        <Button variant="link" className="w-full text-xs font-bold text-slate-400" onClick={() => setShowOtp(false)}>Badilisha Namba</Button>
+                        {timer === 0 && (
+                          <Button variant="outline" className="w-full text-xs font-black rounded-xl border-dashed" onClick={handlePhoneSubmit} disabled={loading}>
+                            Tuma tena OTP
+                          </Button>
+                        )}
+                      </div>
                     </form>
                   )}
                 </TabsContent>
