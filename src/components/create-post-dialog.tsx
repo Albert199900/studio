@@ -6,7 +6,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -14,12 +13,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Loader2, Image as ImageIcon, Video, ArrowRight, ArrowLeft, Check, Play, Pause, Square, Download, Upload } from 'lucide-react';
+import { Plus, Loader2, ArrowRight, ArrowLeft, Check, Play, Pause, Square, Download, Upload, AlertCircle } from 'lucide-react';
 import { createPostAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
+import { useUser } from '@/firebase';
 
 export function CreatePostDialog() {
+  const { user } = useUser();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<'edit' | 'preview'>('edit');
   const [isPending, startTransition] = useTransition();
@@ -29,7 +29,7 @@ export function CreatePostDialog() {
 
   const [postData, setPostData] = useState({
     type: 'image' as 'image' | 'video',
-    url: '', // Local object URL for preview
+    url: '', 
     description: '',
     fileName: ''
   });
@@ -45,10 +45,6 @@ export function CreatePostDialog() {
       const type = file.type.startsWith('video') ? 'video' : 'image';
       setPostData({ ...postData, url, type, fileName: file.name });
     }
-  };
-
-  const handleTypeChange = (value: string) => {
-    setPostData({ ...postData, type: value as 'image' | 'video' });
   };
 
   const togglePlay = () => {
@@ -82,10 +78,17 @@ export function CreatePostDialog() {
   };
 
   async function handleSubmit() {
+    if (!user) {
+      toast({ variant: 'destructive', title: 'Ingia kwanza', description: 'Lazima uwe umeingia ili kuposti.' });
+      return;
+    }
+
     const formData = new FormData();
     formData.append('type', postData.type);
-    formData.append('url', postData.url);
+    formData.append('url', postData.url); // Katika production, hapa ingeenda link ya Firebase Storage
     formData.append('description', postData.description);
+    formData.append('creatorId', user.uid);
+    formData.append('creatorName', user.displayName || 'Mtumiaji');
 
     startTransition(async () => {
       const result = await createPostAction(formData);
@@ -98,7 +101,7 @@ export function CreatePostDialog() {
       } else {
         toast({
           title: 'Hongera!',
-          description: 'Maudhui yako yamechapishwa baada ya AI kukagua kuwa ni salama.',
+          description: 'Maudhui yako yamehifadhiwa kwenye database baada ya AI kukagua kuwa ni salama.',
         });
         setOpen(false);
         setStep('edit');
@@ -122,7 +125,7 @@ export function CreatePostDialog() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-0 overflow-hidden border-none shadow-2xl">
         <DialogHeader className="p-8 pb-4 bg-primary/5">
-          <DialogTitle className="text-2xl font-black italic uppercase italic tracking-tighter">
+          <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter">
             {step === 'edit' ? 'Tengeneza Post' : 'Hakiki Kipaji'}
           </DialogTitle>
           <DialogDescription className="font-bold text-slate-500">
@@ -152,13 +155,13 @@ export function CreatePostDialog() {
                     {postData.url ? (
                       <div className="text-center">
                         <Check className="h-12 w-12 text-primary mx-auto mb-2" />
-                        <p className="font-black text-sm text-primary">{postData.fileName}</p>
+                        <p className="font-black text-sm text-primary truncate max-w-[200px]">{postData.fileName}</p>
                         <p className="text-[10px] text-slate-400 uppercase">Gusa kubadilisha</p>
                       </div>
                     ) : (
                       <>
                         <Upload className="h-12 w-12 text-slate-300 mb-4 group-hover:text-primary group-hover:animate-bounce" />
-                        <span className="font-black text-slate-500 group-hover:text-primary">Gusa hapa kuchagua faili</span>
+                        <span className="font-black text-slate-500 group-hover:text-primary text-center">Gusa hapa kuchagua picha/video kutoka simu yako</span>
                       </>
                     )}
                    </Label>
@@ -171,7 +174,7 @@ export function CreatePostDialog() {
                   name="description"
                   value={postData.description}
                   onChange={handleInputChange}
-                  placeholder="Andika maelezo ya picha yako hapa..."
+                  placeholder="Andika maelezo ya kipaji chako hapa..."
                   className="rounded-2xl border-none bg-slate-100 p-4 font-medium focus:ring-2 focus:ring-primary min-h-[100px]"
                   required
                 />
@@ -210,18 +213,18 @@ export function CreatePostDialog() {
                 )}
               </div>
               
-              <div className="flex items-center justify-between">
-                <div className="p-4 bg-slate-50 rounded-2xl text-sm italic font-medium flex-1 mr-4 border border-slate-100">
+              <div className="flex items-center justify-between gap-2">
+                <div className="p-4 bg-slate-50 rounded-2xl text-sm italic font-medium flex-1 border border-slate-100">
                   "{postData.description}"
                 </div>
-                <Button size="icon" variant="outline" className="rounded-full h-12 w-12 border-2 border-primary text-primary hover:bg-primary/5" onClick={downloadMedia}>
+                <Button size="icon" variant="outline" className="rounded-full h-12 w-12 border-2 border-primary text-primary hover:bg-primary/5 shrink-0" onClick={downloadMedia}>
                   <Download className="h-5 w-5" />
                 </Button>
               </div>
 
               <div className="text-[10px] font-black text-slate-400 flex items-center gap-2 bg-green-50 p-3 rounded-xl border border-green-100">
                 <Check className="h-4 w-4 text-green-500" /> 
-                <span className="uppercase tracking-widest">AI itakagua maudhui haya kabla ya kuruhusu.</span>
+                <span className="uppercase tracking-widest">Database itahifadhi maudhui haya baada ya AI kukagua.</span>
               </div>
             </div>
           )}
@@ -243,10 +246,10 @@ export function CreatePostDialog() {
                 <Button className="flex-1 rounded-2xl h-16 font-black shadow-xl bg-primary hover:bg-primary/90" onClick={handleSubmit} disabled={isPending}>
                   {isPending ? (
                     <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" /> KUKAGUA...
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" /> KUCHAPISHA...
                     </>
                   ) : (
-                    'CHAPISHA'
+                    'CHAPISHA SASA'
                   )}
                 </Button>
               </>

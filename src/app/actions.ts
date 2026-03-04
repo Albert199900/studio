@@ -5,6 +5,8 @@ import { analyzeSentimentOfMessages } from '@/ai/flows/analyze-sentiment-of-mess
 import { moderateContent } from '@/ai/flows/moderate-content';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { initializeFirebase } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const summarySchema = z.object({
   communicationsData: z.string(),
@@ -56,7 +58,9 @@ export async function getSentimentAnalysis(formData: FormData) {
 const postSchema = z.object({
   description: z.string().min(5, 'Maelezo ni mafupi mno'),
   type: z.enum(['image', 'video']),
-  url: z.string(), // This would be the storage URL in production
+  url: z.string(),
+  creatorId: z.string(),
+  creatorName: z.string(),
 });
 
 export async function createPostAction(formData: FormData) {
@@ -64,6 +68,8 @@ export async function createPostAction(formData: FormData) {
     description: formData.get('description'),
     type: formData.get('type'),
     url: formData.get('url'),
+    creatorId: formData.get('creatorId'),
+    creatorName: formData.get('creatorName'),
   };
 
   const validated = postSchema.safeParse(rawData);
@@ -71,21 +77,26 @@ export async function createPostAction(formData: FormData) {
     return { error: validated.error.errors[0].message };
   }
 
-  // AI Moderation
   try {
+    // AI Moderation
     const moderation = await moderateContent({ text: validated.data.description });
     if (!moderation.isSafe) {
-      return { error: `Maudhui yamezuiliwa: ${moderation.reason}` };
+      return { error: `Maudhui yamezuiliwa na AI: ${moderation.reason}` };
     }
 
-    // Note: In a production app, we would upload the local file to Firebase Storage
-    // and save the returned URL to Firestore. For this prototype, we simulate success.
+    const { firestore } = initializeFirebase();
+    await addDoc(collection(firestore, 'posts'), {
+      ...validated.data,
+      timestamp: Date.now(),
+      createdAt: serverTimestamp(),
+      likesCount: 0,
+    });
     
     revalidatePath('/dashboard');
     revalidatePath('/profile');
     return { success: true };
   } catch (e) {
     console.error(e);
-    return { error: 'Hitilafu imetokea wakati wa kukagua maudhui.' };
+    return { error: 'Hitilafu imetokea wakati wa kuhifadhi maudhui.' };
   }
 }

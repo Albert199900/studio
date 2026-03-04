@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -6,13 +5,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { Radio, Users, StopCircle } from 'lucide-react';
+import { Radio, Users, StopCircle, Camera, MessageSquare, Heart } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useUser } from '@/firebase';
 
 export default function LivePage() {
+  const { user } = useUser();
   const { toast } = useToast();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isLive, setIsLive] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [viewerCount, setViewerCount] = useState(0);
 
   const startLive = async () => {
     try {
@@ -22,9 +25,10 @@ export default function LivePage() {
         videoRef.current.srcObject = stream;
       }
       setIsLive(true);
+      setViewerCount(Math.floor(Math.random() * 50) + 1);
       toast({
         title: "Uko Live sasa!",
-        description: "Watazamaji wako wanaweza kukuona.",
+        description: "Mashabiki wako wanaanza kuingia.",
       });
     } catch (error) {
       console.error('Error accessing camera:', error);
@@ -32,7 +36,7 @@ export default function LivePage() {
       toast({
         variant: 'destructive',
         title: 'Camera Access Denied',
-        description: 'Tafadhali ruhusu camera kwenye browser yako ili uende live.',
+        description: 'Tafadhali ruhusu kamera na mic kwenye kivinjari chako.',
       });
     }
   };
@@ -44,71 +48,122 @@ export default function LivePage() {
       videoRef.current.srcObject = null;
     }
     setIsLive(false);
+    setViewerCount(0);
+    toast({ title: "Live Imemalizika", description: "Asante kwa kuonyesha kipaji chako!" });
   };
 
   return (
-    <div className="flex flex-col gap-8 max-w-4xl mx-auto">
-      <div>
-        <h1 className="text-3xl font-bold">Go Live</h1>
-        <p className="text-muted-foreground">Onyesha dunia kipaji chako kwa wakati huu.</p>
+    <div className="flex flex-col gap-6 max-w-5xl mx-auto py-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-black italic uppercase tracking-tighter text-primary">Go Live</h1>
+          <p className="text-muted-foreground font-bold text-sm">Onyesha dunia kipaji chako sasa hivi!</p>
+        </div>
+        {isLive && (
+          <Button onClick={stopLive} variant="destructive" className="rounded-full px-8 font-black shadow-xl animate-pulse">
+            <StopCircle className="mr-2 h-5 w-5" /> MALIZA LIVE
+          </Button>
+        )}
       </div>
 
-      <Card className="bg-black text-white relative overflow-hidden aspect-video flex items-center justify-center border-none shadow-2xl">
-        <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-        
-        {!isLive && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/60 z-10">
-            <Button onClick={startLive} size="lg" className="rounded-full bg-red-600 hover:bg-red-700">
-              <Radio className="mr-2 h-5 w-5" />
-              Anza Kwenda Live sasa
-            </Button>
-          </div>
-        )}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <Card className="bg-black text-white relative overflow-hidden aspect-[16/9] flex items-center justify-center border-none shadow-[0_20px_50px_rgba(0,0,0,0.3)] rounded-[2.5rem]">
+            <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+            
+            {!isLive && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 z-10 p-8 text-center">
+                <div className="p-6 bg-primary/20 rounded-full mb-6">
+                  <Camera className="h-16 w-16 text-primary animate-pulse" />
+                </div>
+                <h3 className="text-2xl font-black mb-2 italic">Tayari kwa Ajili ya Mashabiki?</h3>
+                <p className="text-slate-400 mb-8 max-w-xs font-bold">Kila mtu kwenye WSendy ataweza kukuona na kuchat nawe.</p>
+                <Button onClick={startLive} size="lg" className="rounded-full bg-red-600 hover:bg-red-700 px-12 h-16 text-xl font-black shadow-2xl">
+                  <Radio className="mr-2 h-6 w-6" />
+                  ANZA LIVE SASA
+                </Button>
+              </div>
+            )}
 
-        {isLive && (
-          <div className="absolute top-4 left-4 flex gap-2 z-20">
-            <span className="bg-red-600 px-3 py-1 rounded-md text-xs font-bold animate-pulse">LIVE</span>
-            <span className="bg-black/40 px-3 py-1 rounded-md text-xs flex items-center gap-1">
-              <Users className="h-3 w-3" /> 0
-            </span>
-          </div>
-        )}
+            {isLive && (
+              <div className="absolute top-6 left-6 flex gap-3 z-20">
+                <span className="bg-red-600 px-4 py-1.5 rounded-full text-xs font-black animate-pulse shadow-xl">LIVE</span>
+                <span className="bg-black/60 backdrop-blur-md px-4 py-1.5 rounded-full text-xs flex items-center gap-2 font-black">
+                  <Users className="h-4 w-4 text-primary" /> {viewerCount} Wanaona
+                </span>
+              </div>
+            )}
+            
+            {isLive && (
+              <div className="absolute bottom-6 right-6 z-20">
+                <Button size="icon" variant="secondary" className="rounded-full h-12 w-12 shadow-2xl bg-white/20 backdrop-blur-md border-none">
+                  <Heart className="h-6 w-6 text-red-500 fill-red-500" />
+                </Button>
+              </div>
+            )}
+          </Card>
 
-        {isLive && (
-          <div className="absolute bottom-4 right-4 z-20">
-            <Button onClick={stopLive} variant="destructive" size="sm">
-              <StopCircle className="mr-2 h-4 w-4" /> Maliza
-            </Button>
-          </div>
-        )}
-      </Card>
+          {hasCameraPermission === false && (
+            <Alert variant="destructive" className="rounded-2xl border-none shadow-xl bg-red-50">
+              <AlertCircle className="h-5 w-5" />
+              <AlertTitle className="font-black">Ruhusa Inahitajika</AlertTitle>
+              <AlertDescription className="font-bold">
+                Tafadhali ruhusu matumizi ya kamera na maikrofoni kwenye mipangilio ya simu/kivinjari chako.
+              </AlertDescription>
+            </Alert>
+          )}
+        </div>
 
-      {hasCameraPermission === false && (
-        <Alert variant="destructive">
-          <AlertTitle>Camera Access Required</AlertTitle>
-          <AlertDescription>
-            Ruhusu kamera ili uweze kutumia sehemu hii ya Live.
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Maelezo ya Live</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Weka kichwa cha habari na mada ya mazungumzo yako hapa ili watazamaji wajue unachoongelea.</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Chat ya Live</CardTitle>
-          </CardHeader>
-          <CardContent>
-             <p className="text-sm text-muted-foreground italic">Hakuna maoni yoyote bado...</p>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col gap-6">
+          <Card className="rounded-[2rem] shadow-xl border-none bg-white h-full flex flex-col overflow-hidden">
+            <CardHeader className="p-6 border-b bg-slate-50/50">
+              <CardTitle className="text-lg font-black flex items-center gap-2">
+                <MessageSquare className="h-5 w-5 text-primary" /> Chat ya Live
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex-1 p-6 overflow-y-auto space-y-4 min-h-[300px]">
+               {isLive ? (
+                 <>
+                   <div className="flex items-start gap-3">
+                     <Avatar className="h-8 w-8">
+                       <AvatarImage src="https://picsum.photos/seed/1/40/40" />
+                       <AvatarFallback>A</AvatarFallback>
+                     </Avatar>
+                     <div className="bg-slate-100 p-3 rounded-2xl rounded-tl-none">
+                       <p className="text-[10px] font-black text-primary">Alice Tanzania</p>
+                       <p className="text-xs font-bold">Kazi nzuri sana kaka! 🔥</p>
+                     </div>
+                   </div>
+                   <div className="flex items-start gap-3">
+                     <Avatar className="h-8 w-8">
+                       <AvatarImage src="https://picsum.photos/seed/2/40/40" />
+                       <AvatarFallback>B</AvatarFallback>
+                     </Avatar>
+                     <div className="bg-slate-100 p-3 rounded-2xl rounded-tl-none">
+                       <p className="text-[10px] font-black text-primary">Bob Vipaji</p>
+                       <p className="text-xs font-bold">Naomba unijibu kuhusu ile dili yetu..</p>
+                     </div>
+                   </div>
+                 </>
+               ) : (
+                 <div className="h-full flex flex-col items-center justify-center text-center opacity-30 py-12">
+                   <MessageSquare className="h-12 w-12 mb-2" />
+                   <p className="text-xs font-black">Chat itaanza utakapoenda Live</p>
+                 </div>
+               )}
+            </CardContent>
+            {isLive && (
+              <div className="p-4 border-t bg-slate-50">
+                <div className="flex gap-2">
+                  <input placeholder="Andika kitu..." className="flex-1 bg-white border-none rounded-full px-4 text-xs font-bold shadow-sm h-10 focus:ring-2 focus:ring-primary" />
+                  <Button size="icon" className="rounded-full h-10 w-10 bg-primary">
+                    <Radio className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </Card>
+        </div>
       </div>
     </div>
   );
