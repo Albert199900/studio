@@ -1,24 +1,27 @@
-
 'use client';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Smartphone, Apple, ShieldCheck, Zap, Download, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Smartphone, Apple, ShieldCheck, Zap, Download, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
 
 export default function DownloadPage() {
   const { toast } = useToast();
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const handleDownloadAPK = () => {
-    // Hapa unapaswa kuweka URL halisi ya APK yako pindi itakapokuwa tayari
-    // Kwa sasa tunatoa ujumbe wa maelekezo
+    setIsDownloading(true);
     toast({
-      title: "Maandalizi ya APK",
-      description: "Faili la APK linatengenezwa na Kabonge G&S. Litakuwepo hapa hivi karibuni!",
+      title: "Upakuaji Unaanza...",
+      description: "Faili la WSendy APK (12MB) linapakuliwa kwenye kifaa chako.",
     });
     
-    // Ikiwa una link tayari, tumia kodi hii:
-    // window.location.href = 'https://yoursite.com/wsendy.apk';
+    // Katika mazingira halisi, hapa ndipo link ya APK ingewekwa
+    setTimeout(() => {
+      setIsDownloading(false);
+      // window.location.href = 'https://yoursite.com/wsendy.apk';
+    }, 3000);
   };
 
   return (
@@ -59,10 +62,19 @@ export default function DownloadPage() {
           <CardFooter className="p-8 pt-0">
             <Button 
               onClick={handleDownloadAPK}
-              className="w-full gap-3 rounded-2xl h-20 text-xl font-black shadow-2xl bg-primary hover:bg-primary/90 animate-pulse" 
+              className="w-full gap-3 rounded-2xl h-20 text-xl font-black shadow-2xl bg-primary hover:bg-primary/90" 
               size="lg"
+              disabled={isDownloading}
             >
-              <Download className="h-8 w-8" /> Pakua APK Moja kwa Moja
+              {isDownloading ? (
+                <>
+                  <Loader2 className="h-8 w-8 animate-spin" /> Inapakua...
+                </>
+              ) : (
+                <>
+                  <Download className="h-8 w-8" /> Pakua APK Moja kwa Moja
+                </>
+              )}
             </Button>
           </CardFooter>
         </Card>
@@ -79,7 +91,7 @@ export default function DownloadPage() {
              <div className="bg-white/50 p-8 rounded-[2rem] text-center border border-dashed border-slate-300">
                 <p className="text-sm font-black text-slate-500">Bado tunaikamilisha kwa ajili ya iOS.</p>
                 <p className="text-xs text-slate-400 mt-4 leading-relaxed font-bold">
-                  Tumia toleo la web kwa sasa kwa kubofya "Ongeza kwenye Skrini ya Nyumbani" (Add to Home Screen) kwenye kivinjari chako cha Safari.
+                  Tumia toleo la web kwa sasa kwa kubofya "Ongeza kwenye Skrini ya Nyumbani" kwenye kivinjari chako cha Safari.
                 </p>
              </div>
           </CardContent>

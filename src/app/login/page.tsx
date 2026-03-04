@@ -16,7 +16,6 @@ import { useAuth, useUser } from '@/firebase';
 import { 
   signInWithPopup, 
   GoogleAuthProvider, 
-  FacebookAuthProvider,
   signInWithPhoneNumber,
   RecaptchaVerifier,
   ConfirmationResult
@@ -78,16 +77,23 @@ export default function LoginPage() {
 
   const formatPhoneForFirebase = (phone: string) => {
     let cleaned = phone.trim().replace(/\D/g, '');
+    // Kama namba inaanza na 0, tunabadilisha kuwa +255
     if (cleaned.startsWith('0')) {
       return `+255${cleaned.substring(1)}`;
     }
+    // Kama ni namba 9 tu, tunaiwekea +255
     if (cleaned.length === 9) {
       return `+255${cleaned}`;
     }
-    if (cleaned.startsWith('255') && cleaned.length >= 12) {
+    // Kama ina 255 tayari lakini haina +, tunaiweka
+    if (cleaned.startsWith('255') && cleaned.length >= 10) {
       return `+${cleaned}`;
     }
-    return `+255${cleaned}`;
+    // Kwa namba yoyote nyingine, tunaiwekea +255 mwanzo
+    if (!cleaned.startsWith('+') && cleaned.length > 0) {
+       return `+255${cleaned}`;
+    }
+    return cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
   };
 
   const handlePhoneSubmit = async (e: React.FormEvent) => {
@@ -104,7 +110,7 @@ export default function LoginPage() {
       const result = await signInWithPhoneNumber(auth, formattedPhone, verifier);
       setConfirmationResult(result);
       setShowOtp(true);
-      setTimer(40); 
+      setTimer(40); // Sekunde 40 zinaanza kuhesabu
       toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
       console.error('Phone Auth Error:', error);
@@ -127,7 +133,7 @@ export default function LoginPage() {
       toast({ title: 'Karibu WSendy!', description: 'Umeingia kwa mafanikio.' });
       router.push('/dashboard');
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Namba uliyoweka haina usahihi.' });
+      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Namba uliyoweka haina usahihi. Firebase inatumia namba 6 kwa usalama.' });
     } finally {
       setLoading(false);
     }
@@ -185,7 +191,7 @@ export default function LoginPage() {
           <Card className="shadow-2xl border-none rounded-[3rem] overflow-hidden bg-white">
             <CardHeader className="space-y-2 text-center pb-8 pt-12 px-10">
               <CardTitle className="text-3xl font-bold text-slate-900">Karibu Tena</CardTitle>
-              <CardDescription>Ingia uendelee kufurahia vipaji.</CardDescription>
+              <CardDescription>Ingia uendelee kufurahia vipaji vya Afrika.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 p-10 pt-0">
               <Button variant="outline" className="w-full font-black border-2 h-14 rounded-2xl gap-3" onClick={handleGoogleLogin} disabled={loading}>
@@ -193,7 +199,7 @@ export default function LoginPage() {
                 Ingia na Google
               </Button>
 
-              <div className="relative"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-100" /></div><div className="relative flex justify-center text-[10px] uppercase font-black tracking-widest text-slate-400 bg-white px-4">Au tumia simu</div></div>
+              <div className="relative"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-100" /></div><div className="relative flex justify-center text-[10px] uppercase font-black tracking-widest text-slate-400 bg-white px-4">Au tumia simu yako</div></div>
 
               {!showOtp ? (
                 <form onSubmit={handlePhoneSubmit} className="space-y-4">
@@ -210,7 +216,7 @@ export default function LoginPage() {
                     <div className="flex justify-between items-center ml-2">
                        <Label htmlFor="otp" className="text-xs font-bold text-slate-500 uppercase">Weka Namba ya Siri (OTP)</Label>
                        {timer > 0 && (
-                         <div className="flex items-center gap-1 text-[10px] font-black text-primary animate-pulse">
+                         <div className="flex items-center gap-1 text-[11px] font-black text-red-600 animate-pulse bg-red-50 px-2 py-0.5 rounded-full">
                            <Timer className="h-3 w-3" /> {timer}s
                          </div>
                        )}

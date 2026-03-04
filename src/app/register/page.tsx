@@ -85,10 +85,13 @@ export default function RegisterPage() {
     if (cleaned.length === 9) {
       return `+255${cleaned}`;
     }
-    if (cleaned.startsWith('255') && cleaned.length >= 12) {
+    if (cleaned.startsWith('255') && cleaned.length >= 10) {
       return `+${cleaned}`;
     }
-    return `+255${cleaned}`;
+    if (!cleaned.startsWith('+') && cleaned.length > 0) {
+       return `+255${cleaned}`;
+    }
+    return cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
   };
 
   const handleGoogleLogin = async () => {
@@ -117,7 +120,7 @@ export default function RegisterPage() {
       const result = await signInWithPhoneNumber(auth, formattedPhone, verifier);
       setConfirmationResult(result);
       setShowOtp(true);
-      setTimer(40);
+      setTimer(40); // Sekunde 40 zinaanza kuhesabu
       toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Hitilafu', description: 'Hakikisha namba ni sahihi (mfano: 0755...)' });
@@ -135,7 +138,7 @@ export default function RegisterPage() {
       toast({ title: 'Hongera!', description: 'Karibu WSendy.' });
       router.push('/dashboard');
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Hitilafu', description: 'OTP haipo sahihi.' });
+      toast({ variant: 'destructive', title: 'Hitilafu', description: 'OTP haipo sahihi. Firebase hutumia namba 6 kwa usalama.' });
     } finally {
       setLoading(false);
     }
@@ -204,7 +207,7 @@ export default function RegisterPage() {
                     <div className="flex justify-between items-center ml-2">
                       <Label htmlFor="otp" className="text-xs font-bold text-slate-500 uppercase tracking-wider">Namba ya Siri</Label>
                       {timer > 0 && (
-                        <div className="flex items-center gap-1 text-[10px] font-black text-primary animate-pulse">
+                        <div className="flex items-center gap-1 text-[11px] font-black text-red-600 animate-pulse bg-red-50 px-2 py-0.5 rounded-full">
                           <Timer className="h-3 w-3" /> {timer}s
                         </div>
                       )}
