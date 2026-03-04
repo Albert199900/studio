@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { MessageCircle, Loader2, Phone, Mail, Facebook, PlayCircle, Eye, Heart, AlertCircle, ArrowLeft, Download, ShieldCheck } from 'lucide-react';
+import { MessageCircle, Loader2, Phone, Mail, Facebook, PlayCircle, Eye, ShieldCheck, ArrowLeft, Download } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { 
   signInWithPopup, 
@@ -66,7 +66,7 @@ export default function LoginPage() {
       toast({ 
         variant: 'destructive', 
         title: 'Hitilafu ya Gmail', 
-        description: 'Tafadhali jaribu tena baadaye.' 
+        description: 'Tafadhali hakikisha Google Provider imewashwa kwenye Firebase Console.' 
       });
     } finally {
       setLoading(false);
@@ -86,7 +86,7 @@ export default function LoginPage() {
       toast({ 
         variant: 'destructive', 
         title: 'Facebook Imeshindikana', 
-        description: 'Tafadhali washa Facebook Login kwenye Firebase Console.' 
+        description: 'Hakikisha Facebook App ID imewekwa kwenye Firebase Console.' 
       });
     } finally {
       setLoading(false);
@@ -106,11 +106,24 @@ export default function LoginPage() {
     }
   };
 
+  const formatPhoneForFirebase = (phone: string) => {
+    let cleaned = phone.trim().replace(/\s+/g, '');
+    // Kama inaanza na 0, badilisha iwe +255 (TZ)
+    if (cleaned.startsWith('0')) {
+      return `+255${cleaned.substring(1)}`;
+    }
+    // Kama haina +, na ni namba ya kawaida, ongeza +255
+    if (!cleaned.startsWith('+')) {
+      return `+255${cleaned}`;
+    }
+    return cleaned;
+  };
+
   const handlePhoneSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth) return;
-    // Format number for Africa (Default to Tanzania +255 if not provided)
-    const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+255${phoneNumber.replace(/^0/, '')}`;
+    
+    const formattedPhone = formatPhoneForFirebase(phoneNumber);
     setLoading(true);
     try {
       const verifier = setupRecaptcha();
@@ -121,7 +134,7 @@ export default function LoginPage() {
       toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
       console.error(error);
-      toast({ variant: 'destructive', title: 'Hitilafu ya Simu', description: 'Namba si sahihi au hitilafu ya mtandao.' });
+      toast({ variant: 'destructive', title: 'Hitilafu ya Simu', description: 'Hakikisha namba ni sahihi na Phone Auth imewashwa Firebase.' });
     } finally {
       setLoading(false);
     }
@@ -136,7 +149,7 @@ export default function LoginPage() {
       toast({ title: 'Karibu WSendy!', description: 'Umeingia kwa namba ya simu.' });
       router.push('/dashboard');
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'OTP Sio Sahihi', description: 'Jaribu tena.' });
+      toast({ variant: 'destructive', title: 'OTP Sio Sahihi', description: 'Namba uliyoweka haina usahihi. Jaribu tena.' });
     } finally {
       setLoading(false);
     }
@@ -164,7 +177,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen w-full flex-col lg:flex-row bg-[#F0F2F5]">
       <div ref={recaptchaContainerRef} />
       
-      {/* Sehemu ya Maudhui (Featured Content Preview) */}
+      {/* Visual Content Preview */}
       <div className="hidden lg:flex lg:w-1/2 flex-col p-12 justify-center items-center bg-primary overflow-hidden relative">
         <div className="absolute inset-0 opacity-20 bg-[url('https://picsum.photos/seed/bg/1000/1000')] bg-cover"></div>
         <div className="z-10 w-full max-w-xl space-y-8 text-white">
@@ -181,12 +194,12 @@ export default function LoginPage() {
           <div className="space-y-4">
             <h3 className="text-4xl font-black leading-tight">Gundua Vipaji Vipya Kila Dakika!</h3>
             <p className="text-primary-foreground/80 text-xl font-medium">
-               Ungana na maelfu ya wabunifu wa maudhui Tanzania. Ingia sasa ili uweze kuchangia.
+               Ungana na maelfu ya wabunifu wa maudhui Tanzania. Ingia sasa ili uweze kuchangia na kukuza vipaji.
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-6 mt-12">
-            {mockPosts.map((post) => (
+            {mockPosts.slice(0, 2).map((post) => (
               <div key={post.id} className="relative aspect-[4/5] rounded-[2.5rem] overflow-hidden shadow-2xl border-4 border-white/30 transform hover:scale-105 transition-all bg-black">
                 {post.type === 'video' ? (
                   <video 
@@ -213,7 +226,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Sehemu ya Login Form */}
+      {/* Login Form Section */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md">
           <div className="flex justify-between items-center mb-6">
@@ -229,7 +242,7 @@ export default function LoginPage() {
             <CardHeader className="space-y-2 text-center pb-8 pt-12 px-10">
               <h1 className="lg:hidden text-5xl font-black text-primary tracking-tighter mb-4">WSendy</h1>
               <CardTitle className="text-3xl font-bold text-slate-900 tracking-tight">Karibu Tena</CardTitle>
-              <CardDescription className="text-base text-slate-500 font-medium">Chagua mbinu unayopenda kuingia.</CardDescription>
+              <CardDescription className="text-base text-slate-500 font-medium">Ingia uendelee kufurahia vipaji.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 p-10 pt-0">
               <div className="grid grid-cols-1 gap-4">
@@ -255,7 +268,7 @@ export default function LoginPage() {
 
               <div className="relative">
                 <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-100" /></div>
-                <div className="relative flex justify-center text-[10px] uppercase font-black tracking-widest text-slate-400 bg-white px-4">Au tumia</div>
+                <div className="relative flex justify-center text-[10px] uppercase font-black tracking-widest text-slate-400 bg-white px-4">Au kwa simu/email</div>
               </div>
 
               <Tabs defaultValue="phone" className="w-full">
@@ -268,8 +281,9 @@ export default function LoginPage() {
                   {!showOtp ? (
                     <form onSubmit={handlePhoneSubmit} className="space-y-4">
                       <div className="space-y-2">
-                        <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase ml-2">Namba ya Simu (Afrika/TZ)</Label>
-                        <Input id="phoneNumber" type="tel" placeholder="07XXXXXXXX" className="bg-slate-50 border-none h-14 rounded-2xl text-lg px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                        <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase ml-2">Namba ya Simu</Label>
+                        <Input id="phoneNumber" type="tel" placeholder="Mfano: 0755050494" className="bg-slate-50 border-none h-14 rounded-2xl text-lg px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                        <p className="text-[10px] text-slate-400 ml-2 font-bold italic">Namba yako inapaswa kuanza na 07 au 06.</p>
                       </div>
                       <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Pata OTP</Button>
                     </form>

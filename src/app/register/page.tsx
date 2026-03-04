@@ -66,6 +66,17 @@ export default function RegisterPage() {
     }
   };
 
+  const formatPhoneForFirebase = (phone: string) => {
+    let cleaned = phone.trim().replace(/\s+/g, '');
+    if (cleaned.startsWith('0')) {
+      return `+255${cleaned.substring(1)}`;
+    }
+    if (!cleaned.startsWith('+')) {
+      return `+255${cleaned}`;
+    }
+    return cleaned;
+  };
+
   const handleGoogleLogin = async () => {
     if (!auth) return;
     setLoading(true);
@@ -99,8 +110,8 @@ export default function RegisterPage() {
   const handlePhoneSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth) return;
-    // Format number for Africa (Default to Tanzania +255 if not provided)
-    const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+255${phoneNumber.replace(/^0/, '')}`;
+    
+    const formattedPhone = formatPhoneForFirebase(phoneNumber);
     setLoading(true);
     try {
       const verifier = setupRecaptcha();
@@ -111,7 +122,7 @@ export default function RegisterPage() {
       toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
       console.error(error);
-      toast({ variant: 'destructive', title: 'Hitilafu ya Simu', description: 'Namba si sahihi au hitilafu ya mtandao.' });
+      toast({ variant: 'destructive', title: 'Hitilafu ya Simu', description: 'Hakikisha namba yako ni sahihi (mfano: 0755...)' });
     } finally {
       setLoading(false);
     }
@@ -176,7 +187,7 @@ export default function RegisterPage() {
           
           <div className="relative">
             <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-100" /></div>
-            <div className="relative flex justify-center text-[10px] uppercase font-black tracking-widest text-slate-400 bg-white px-4">Au tumia</div>
+            <div className="relative flex justify-center text-[10px] uppercase font-black tracking-widest text-slate-400 bg-white px-4">Au tumia simu</div>
           </div>
 
           <Tabs defaultValue="phone" className="w-full">
@@ -189,8 +200,9 @@ export default function RegisterPage() {
               {!showOtp ? (
                 <form onSubmit={handlePhoneSubmit} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-2">Namba ya Simu (Afrika/TZ)</Label>
-                    <Input id="phoneNumber" type="tel" placeholder="Mfano: 07XXXXXXXX" className="bg-slate-50 border-none h-14 rounded-2xl text-lg px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                    <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-2">Namba ya Simu</Label>
+                    <Input id="phoneNumber" type="tel" placeholder="0755050494" className="bg-slate-50 border-none h-14 rounded-2xl text-lg px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                    <p className="text-[10px] text-slate-400 font-bold ml-2">Utatumiwa namba ya siri (OTP) mara moja.</p>
                   </div>
                   <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Pata OTP Sasa</Button>
                 </form>
