@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -83,17 +84,17 @@ export default function LoginPage() {
   const formatPhoneForFirebase = (phone: string) => {
     let cleaned = phone.trim().replace(/\D/g, '');
     
-    // Tanzania: Kama inaanza na 0 (mfano: 0755050494)
+    // Tanzania logic: If starts with 0 (e.g., 0755050494)
     if (cleaned.startsWith('0') && cleaned.length === 10) {
       return `+255${cleaned.substring(1)}`;
     }
     
-    // Kama ni namba 9 bila 0 mwanzo
+    // If it's already 9 digits without leading 0
     if (cleaned.length === 9) {
       return `+255${cleaned}`;
     }
 
-    // Kama tayari ina +255 mwanzo
+    // If it already has +255
     if (cleaned.startsWith('255') && cleaned.length >= 12) {
       return `+${cleaned}`;
     }
@@ -107,15 +108,6 @@ export default function LoginPage() {
     
     const formattedPhone = formatPhoneForFirebase(phoneNumber);
     
-    if (formattedPhone.length < 10) {
-      toast({ 
-        variant: 'destructive', 
-        title: 'Namba isiyo sahihi', 
-        description: 'Tafadhali kagua namba yako ya simu (mfano: 0755 050 494)' 
-      });
-      return;
-    }
-
     setLoading(true);
     try {
       const verifier = setupRecaptcha();
@@ -125,13 +117,13 @@ export default function LoginPage() {
       setConfirmationResult(result);
       setShowOtp(true);
       setTimer(40);
-      toast({ title: 'Namba ya siri imetumwa', description: `Namba yako ya siri imetumwa kwa ${formattedPhone}` });
+      toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
       console.error('Phone Auth Error:', error);
       toast({ 
         variant: 'destructive', 
-        title: 'Hitilafu ya Mtandao', 
-        description: 'Imeshindikana kutuma OTP. Tafadhali hakikisha API Key ni sahihi na mtandao upo.' 
+        title: 'Hitilafu', 
+        description: 'Imeshindikana kutuma OTP. Tafadhali hakikisha namba yako ni sahihi (mfano: 0755...)' 
       });
     } finally {
       setLoading(false);
@@ -146,7 +138,6 @@ export default function LoginPage() {
       const result = await confirmationResult.confirm(verificationCode);
       const user = result.user;
 
-      // Hifadhi wasifu kwenye Database (Firestore)
       const userRef = doc(db, 'user_profiles', user.uid);
       const userSnap = await getDoc(userRef);
 
@@ -158,13 +149,14 @@ export default function LoginPage() {
           phoneNumber: user.phoneNumber,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-        });
+          likesCount: 0,
+        }, { merge: true });
       }
 
       toast({ title: 'Karibu WSendy!', description: 'Umeingia kwa mafanikio.' });
       router.push('/dashboard');
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Namba ya siri mbaya', description: 'Namba uliyoweka haina usahihi. Tafadhali jaribu tena.' });
+      toast({ variant: 'destructive', title: 'Namba ya siri mbaya', description: 'OTP uliyoweka siyo sahihi.' });
     } finally {
       setLoading(false);
     }

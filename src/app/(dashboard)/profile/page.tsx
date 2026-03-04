@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -33,7 +34,7 @@ export default function ProfilePage() {
   }, [db, authUser]);
   const { data: userPosts, isLoading: postsLoading } = useCollection<Post>(userPostsQuery);
 
-  if (authLoading || postsLoading) {
+  if (authLoading || (authUser && postsLoading)) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -173,7 +174,7 @@ export default function ProfilePage() {
                    <div className="flex items-center gap-6 mb-3">
                       <div className="flex items-center gap-1.5">
                         <Heart className="h-5 w-5 text-red-500 fill-red-500" />
-                        <span className="font-black text-lg">{post.likesCount}</span>
+                        <span className="font-black text-lg">{post.likesCount || 0}</span>
                       </div>
                    </div>
                    <p className="text-[11px] line-clamp-3 font-bold italic leading-relaxed">{post.description}</p>
