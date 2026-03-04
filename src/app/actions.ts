@@ -56,7 +56,7 @@ export async function getSentimentAnalysis(formData: FormData) {
 const postSchema = z.object({
   description: z.string().min(5, 'Maelezo ni mafupi mno'),
   type: z.enum(['image', 'video']),
-  url: z.string().url('URL haipo sahihi'),
+  url: z.string(), // This would be the storage URL in production
 });
 
 export async function createPostAction(formData: FormData) {
@@ -78,8 +78,9 @@ export async function createPostAction(formData: FormData) {
       return { error: `Maudhui yamezuiliwa: ${moderation.reason}` };
     }
 
-    // Hapa tungehifadhi kwenye Firestore
-    // Kwa sasa tunarudisha mafanikio tu
+    // Note: In a production app, we would upload the local file to Firebase Storage
+    // and save the returned URL to Firestore. For this prototype, we simulate success.
+    
     revalidatePath('/dashboard');
     revalidatePath('/profile');
     return { success: true };
