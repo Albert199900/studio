@@ -77,23 +77,28 @@ export default function LoginPage() {
 
   const formatPhoneForFirebase = (phone: string) => {
     let cleaned = phone.trim().replace(/\D/g, '');
-    // Kama namba inaanza na 0, tunabadilisha kuwa +255
-    if (cleaned.startsWith('0')) {
+    
+    // Tanzania: Kama inaanza na 0 na ina urefu wa 10 (mfano: 0755050494)
+    if (cleaned.startsWith('0') && cleaned.length === 10) {
       return `+255${cleaned.substring(1)}`;
     }
-    // Kama ni namba 9 tu, tunaiwekea +255
+    
+    // Kama tayari ina kodi ya nchi lakini haina +
+    if (cleaned.startsWith('255') && cleaned.length >= 12) {
+      return `+${cleaned}`;
+    }
+
+    // Kama ni namba 9 tu bila 0 mwanzo
     if (cleaned.length === 9) {
       return `+255${cleaned}`;
     }
-    // Kama ina 255 tayari lakini haina +, tunaiweka
-    if (cleaned.startsWith('255') && cleaned.length >= 10) {
-      return `+${cleaned}`;
+
+    // Kama tayari ina +
+    if (phone.trim().startsWith('+')) {
+      return phone.trim();
     }
-    // Kwa namba yoyote nyingine, tunaiwekea +255 mwanzo
-    if (!cleaned.startsWith('+') && cleaned.length > 0) {
-       return `+255${cleaned}`;
-    }
-    return cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
+
+    return `+${cleaned}`;
   };
 
   const handlePhoneSubmit = async (e: React.FormEvent) => {
@@ -101,6 +106,17 @@ export default function LoginPage() {
     if (!auth) return;
     
     const formattedPhone = formatPhoneForFirebase(phoneNumber);
+    
+    // Validasi ndogo ya urefu kuhakikisha namba ni sahihi (Tanzania +255 + 9 digits = 13 chars)
+    if (formattedPhone.length < 10) {
+      toast({ 
+        variant: 'destructive', 
+        title: 'Namba isiyo sahihi', 
+        description: 'Tafadhali kagua namba yako ya simu (mfano: 0755050494)' 
+      });
+      return;
+    }
+
     setLoading(true);
     try {
       const verifier = setupRecaptcha();
@@ -116,8 +132,8 @@ export default function LoginPage() {
       console.error('Phone Auth Error:', error);
       toast({ 
         variant: 'destructive', 
-        title: 'Hitilafu', 
-        description: error.message || 'Jaribu tena baadaye.' 
+        title: 'Hitilafu ya Simu', 
+        description: 'Hakikisha namba imesajiliwa na una mtandao. ' + (error.code === 'auth/network-request-failed' ? 'Matatizo ya seva, jaribu tena.' : error.message)
       });
     } finally {
       setLoading(false);
@@ -133,7 +149,7 @@ export default function LoginPage() {
       toast({ title: 'Karibu WSendy!', description: 'Umeingia kwa mafanikio.' });
       router.push('/dashboard');
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Namba uliyoweka haina usahihi. Firebase inatumia namba 6 kwa usalama.' });
+      toast({ variant: 'destructive', title: 'Namba ya siri mbaya', description: 'Namba uliyoweka haina usahihi. Firebase inatumia namba 6.' });
     } finally {
       setLoading(false);
     }
@@ -144,10 +160,17 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
+      // Ongeza 'prompt: select_account' kuhakikisha inaruhusu kuchagua akaunti pindi inapofeli
+      provider.setCustomParameters({ prompt: 'select_account' });
       await signInWithPopup(auth, provider);
       router.push('/dashboard');
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Google login imeshindikana.' });
+      console.error('Google Login Error:', error);
+      toast({ 
+        variant: 'destructive', 
+        title: 'Google Login Imefeli', 
+        description: 'Tafadhali hakikisha umekubali Authorized Domains kwenye Firebase Console.' 
+      });
     } finally {
       setLoading(false);
     }
@@ -206,7 +229,7 @@ export default function LoginPage() {
                   <div className="space-y-2">
                     <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase ml-2">Namba ya Simu</Label>
                     <Input id="phoneNumber" type="tel" placeholder="0755 050 494" className="bg-slate-50 border-none h-14 rounded-2xl px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
-                    <p className="text-[10px] text-slate-400 font-bold ml-2">Mfano: 0755...</p>
+                    <p className="text-[10px] text-slate-400 font-bold ml-2">Mtumiaji mgeni? Andika namba kama: 0755...</p>
                   </div>
                   <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Pata OTP Sasa</Button>
                 </form>
