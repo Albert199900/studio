@@ -58,7 +58,7 @@ export default function LoginPage() {
   }, [timer]);
 
   const setupRecaptcha = () => {
-    if (!auth || !recaptchaContainerRef.current) return;
+    if (!auth || !recaptchaContainerRef.current) return null;
     try {
       if ((window as any).recaptchaVerifier) {
         (window as any).recaptchaVerifier.clear();
@@ -67,6 +67,9 @@ export default function LoginPage() {
         size: 'invisible',
         callback: () => {
           console.log('reCAPTCHA solved');
+        },
+        'expired-callback': () => {
+          console.log('reCAPTCHA expired');
         }
       });
       (window as any).recaptchaVerifier = verifier;
@@ -80,19 +83,19 @@ export default function LoginPage() {
   const formatPhoneForFirebase = (phone: string) => {
     let cleaned = phone.trim().replace(/\D/g, '');
     
-    // Tanzania: Kama inaanza na 0 na ina urefu wa 10 (mfano: 0755050494)
+    // Tanzania: Kama inaanza na 0 (mfano: 0755050494)
     if (cleaned.startsWith('0') && cleaned.length === 10) {
       return `+255${cleaned.substring(1)}`;
     }
     
-    // Kama tayari ina kodi ya nchi lakini haina +
-    if (cleaned.startsWith('255') && cleaned.length >= 12) {
-      return `+${cleaned}`;
-    }
-
-    // Kama ni namba 9 tu bila 0 mwanzo
+    // Kama ni namba 9 bila 0 mwanzo
     if (cleaned.length === 9) {
       return `+255${cleaned}`;
+    }
+
+    // Kama tayari ina +255 mwanzo
+    if (cleaned.startsWith('255') && cleaned.length >= 12) {
+      return `+${cleaned}`;
     }
 
     return phone.startsWith('+') ? phone : `+255${cleaned}`;
@@ -116,19 +119,19 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const verifier = setupRecaptcha();
-      if (!verifier) throw new Error('Haikuweza kuanzisha mfumo wa usalama.');
+      if (!verifier) throw new Error('Haikuweza kuanzisha mfumo wa usalama (reCAPTCHA).');
       
       const result = await signInWithPhoneNumber(auth, formattedPhone, verifier);
       setConfirmationResult(result);
       setShowOtp(true);
       setTimer(40);
-      toast({ title: 'Namba ya siri imetumwa', description: `Imetumwa kwa ${formattedPhone}` });
+      toast({ title: 'Namba ya siri imetumwa', description: `Namba yako ya siri imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
       console.error('Phone Auth Error:', error);
       toast({ 
         variant: 'destructive', 
-        title: 'Hitilafu', 
-        description: 'Imeshindikana kutuma OTP. Hakikisha una mtandao na API Key ni sahihi.' 
+        title: 'Hitilafu ya Mtandao', 
+        description: 'Imeshindikana kutuma OTP. Tafadhali hakikisha API Key ni sahihi na mtandao upo.' 
       });
     } finally {
       setLoading(false);
@@ -143,7 +146,7 @@ export default function LoginPage() {
       const result = await confirmationResult.confirm(verificationCode);
       const user = result.user;
 
-      // Unganisha na Database: Hakikisha wasifu upo
+      // Hifadhi wasifu kwenye Database (Firestore)
       const userRef = doc(db, 'user_profiles', user.uid);
       const userSnap = await getDoc(userRef);
 
@@ -176,7 +179,6 @@ export default function LoginPage() {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
-      // Unganisha na Database: Hifadhi wasifu
       const userRef = doc(db, 'user_profiles', user.uid);
       await setDoc(userRef, {
         id: user.uid,
@@ -190,7 +192,7 @@ export default function LoginPage() {
       router.push('/dashboard');
     } catch (error: any) {
       console.error('Google Login Error:', error);
-      toast({ variant: 'destructive', title: 'Imeshindikana', description: 'Google login haijafanya kazi. Jaribu njia nyingine.' });
+      toast({ variant: 'destructive', title: 'Imeshindikana', description: 'Google login haijafanya kazi. Tafadhali jaribu tena.' });
     } finally {
       setLoading(false);
     }
@@ -206,8 +208,8 @@ export default function LoginPage() {
       
       <div className="hidden lg:flex lg:w-1/2 flex-col p-12 justify-center items-center bg-primary overflow-hidden relative text-white">
         <div className="absolute inset-0 opacity-20 bg-[url('https://picsum.photos/seed/bg/1000/1000')] bg-cover"></div>
-        <div className="z-10 w-full max-w-xl space-y-8">
-          <div className="flex items-center gap-4 mb-8">
+        <div className="z-10 w-full max-w-xl space-y-8 text-center lg:text-left">
+          <div className="flex items-center gap-4 mb-8 justify-center lg:justify-start">
              <div className="p-6 bg-white rounded-[2.5rem] shadow-2xl">
                <MessageCircle className="h-16 w-16 text-primary" />
              </div>
@@ -217,7 +219,7 @@ export default function LoginPage() {
              </div>
           </div>
           <h3 className="text-4xl font-black leading-tight">Onyesha Kipaji Chako kwa Dunia nzima!</h3>
-          <p className="text-xl font-medium opacity-90">App bora ya kijamii iliyoundwa kwa ajili ya vipaji vya Tanzania.</p>
+          <p className="text-xl font-medium opacity-90">App bora ya kijamii iliyoundwa kwa ajili ya vipaji vya Tanzania na Afrika.</p>
         </div>
       </div>
 
@@ -248,9 +250,9 @@ export default function LoginPage() {
               {!showOtp ? (
                 <form onSubmit={handlePhoneSubmit} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase ml-2">Namba ya Simu ya Afrika</Label>
+                    <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase ml-2">Namba ya Simu Afrika</Label>
                     <Input id="phoneNumber" type="tel" placeholder="0755 050 494" className="bg-slate-50 border-none h-14 rounded-2xl px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
-                    <p className="text-[10px] text-slate-400 font-bold ml-2">App itakuongezea +255 kiotomatiki</p>
+                    <p className="text-[10px] text-slate-400 font-bold ml-2 italic">Anza na 07... au 06... App itaweka +255 moja kwa moja</p>
                   </div>
                   <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Pata OTP Sasa</Button>
                 </form>

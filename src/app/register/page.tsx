@@ -65,12 +65,15 @@ export default function RegisterPage() {
   }, [timer]);
 
   const setupRecaptcha = () => {
-    if (!auth || !recaptchaContainerRef.current) return;
+    if (!auth || !recaptchaContainerRef.current) return null;
     try {
       if ((window as any).recaptchaVerifier) {
         (window as any).recaptchaVerifier.clear();
       }
-      const verifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, { size: 'invisible' });
+      const verifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, { 
+        size: 'invisible',
+        callback: () => { console.log('reCAPTCHA solved'); }
+      });
       (window as any).recaptchaVerifier = verifier;
       return verifier;
     } catch (e) {
@@ -95,10 +98,10 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
-      // Hifadhi wasifu kwenye Firestore
       await setDoc(doc(db, 'user_profiles', user.uid), {
         id: user.uid,
         email: user.email,
@@ -110,7 +113,7 @@ export default function RegisterPage() {
 
       router.push('/dashboard');
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Google login imeshindikana.' });
+      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Google login imeshindikana. Jaribu tena.' });
     } finally {
       setLoading(false);
     }
@@ -124,14 +127,15 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const verifier = setupRecaptcha();
-      if (!verifier) throw new Error('Recaptcha initialization failed');
+      if (!verifier) throw new Error('Haikuweza kuanzisha reCAPTCHA.');
       const result = await signInWithPhoneNumber(auth, formattedPhone, verifier);
       setConfirmationResult(result);
       setShowOtp(true);
       setTimer(40);
-      toast({ title: 'OTP Imetumwa', description: `Imetumwa kwa ${formattedPhone}` });
+      toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Hakikisha namba ni sahihi (mfano: 0755...)' });
+      console.error('Phone Register Error:', error);
+      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Kagua namba yako ya simu na API Key yako.' });
     } finally {
       setLoading(false);
     }
@@ -145,7 +149,6 @@ export default function RegisterPage() {
       const result = await confirmationResult.confirm(verificationCode);
       const user = result.user;
 
-      // Hifadhi wasifu mpya
       await setDoc(doc(db, 'user_profiles', user.uid), {
         id: user.uid,
         displayName: `Creator ${user.phoneNumber?.slice(-4)}`,
@@ -157,7 +160,7 @@ export default function RegisterPage() {
       toast({ title: 'Hongera!', description: 'Karibu WSendy.' });
       router.push('/dashboard');
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Hitilafu', description: 'OTP haipo sahihi. Jaribu tena.' });
+      toast({ variant: 'destructive', title: 'Namba ya siri mbaya', description: 'OTP uliyoweka haina usahihi. Jaribu tena.' });
     } finally {
       setLoading(false);
     }
@@ -172,7 +175,6 @@ export default function RegisterPage() {
       const user = userCredential.user;
       await updateProfile(user, { displayName: name });
 
-      // Hifadhi wasifu
       await setDoc(doc(db, 'user_profiles', user.uid), {
         id: user.uid,
         email: email,
@@ -202,7 +204,7 @@ export default function RegisterPage() {
           </div>
           <h1 className="text-4xl font-black text-primary tracking-tighter italic">WSendy</h1>
           <CardTitle className="text-xl font-bold text-slate-900 mt-2">Jiunge Bure Leo</CardTitle>
-          <CardDescription className="text-sm px-6 font-medium">Kabonge General & Service • Vipaji Moja kwa Moja</CardDescription>
+          <CardDescription className="text-sm px-6 font-medium italic">Kabonge General & Service • Vipaji Moja kwa Moja</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 p-8 pt-0">
           <Button variant="outline" className="w-full font-black border-2 h-12 gap-2 rounded-xl" onClick={handleGoogleLogin} disabled={loading}>
@@ -227,7 +229,7 @@ export default function RegisterPage() {
                   <div className="space-y-2">
                     <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-2">Namba ya Simu Afrika</Label>
                     <Input id="phoneNumber" type="tel" placeholder="0755 050 494" className="bg-slate-50 border-none h-14 rounded-2xl text-lg px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
-                    <p className="text-[10px] text-slate-400 font-bold ml-2">Anza na 07... au 06... App itaweka +255</p>
+                    <p className="text-[10px] text-slate-400 font-bold ml-2">Anza na 07... au 06... Mfumo utaweka +255 wenyewe</p>
                   </div>
                   <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Pata OTP Sasa</Button>
                 </form>
@@ -235,7 +237,7 @@ export default function RegisterPage() {
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
                   <div className="space-y-2">
                     <div className="flex justify-between items-center ml-2">
-                      <Label htmlFor="otp" className="text-xs font-bold text-slate-500 uppercase tracking-wider">Weka Namba ya Siri</Label>
+                      <Label htmlFor="otp" className="text-xs font-bold text-slate-500 uppercase tracking-wider">Weka Namba ya Siri (OTP)</Label>
                       {timer > 0 && (
                         <div className="flex items-center gap-1 text-[11px] font-black text-red-600 animate-pulse bg-red-50 px-2 py-0.5 rounded-full border border-red-100">
                           <Timer className="h-3 w-3" /> {timer}s
