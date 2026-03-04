@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -59,22 +58,24 @@ export default function RegisterPage() {
       if ((window as any).recaptchaVerifier) {
         (window as any).recaptchaVerifier.clear();
       }
-      (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, { size: 'invisible' });
-      return (window as any).recaptchaVerifier;
+      const verifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, { size: 'invisible' });
+      (window as any).recaptchaVerifier = verifier;
+      return verifier;
     } catch (e) {
-      console.error(e);
+      console.error('reCAPTCHA Setup Error:', e);
+      return null;
     }
   };
 
   const formatPhoneForFirebase = (phone: string) => {
-    let cleaned = phone.trim().replace(/\s+/g, '');
+    let cleaned = phone.trim().replace(/\D/g, '');
     if (cleaned.startsWith('0')) {
       return `+255${cleaned.substring(1)}`;
     }
-    if (!cleaned.startsWith('+')) {
+    if (cleaned.length === 9) {
       return `+255${cleaned}`;
     }
-    return cleaned;
+    return `+${cleaned}`;
   };
 
   const handleGoogleLogin = async () => {
@@ -111,6 +112,11 @@ export default function RegisterPage() {
     e.preventDefault();
     if (!auth) return;
     
+    if (phoneNumber.length < 9) {
+      toast({ variant: 'destructive', title: 'Namba fupi mno', description: 'Andika namba sahihi.' });
+      return;
+    }
+
     const formattedPhone = formatPhoneForFirebase(phoneNumber);
     setLoading(true);
     try {
@@ -121,8 +127,14 @@ export default function RegisterPage() {
       setShowOtp(true);
       toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
-      console.error(error);
-      toast({ variant: 'destructive', title: 'Hitilafu ya Simu', description: 'Hakikisha namba yako ni sahihi (mfano: 0755...)' });
+      console.error('Phone Auth Error:', error);
+      toast({ 
+        variant: 'destructive', 
+        title: 'Hitilafu ya Simu', 
+        description: error.code === 'auth/network-request-failed' 
+          ? 'Tatizo la mtandao. Jaribu tena baada ya sekunde chache.' 
+          : 'Hakikisha namba yako ni sahihi (mfano: 0755...)' 
+      });
     } finally {
       setLoading(false);
     }
@@ -163,7 +175,9 @@ export default function RegisterPage() {
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-[#F0F2F5] p-4">
-      <div ref={recaptchaContainerRef} />
+      {/* Invisible ReCAPTCHA container */}
+      <div ref={recaptchaContainerRef} className="hidden" />
+      
       <Card className="mx-auto max-w-sm w-full shadow-2xl border-none rounded-[2.5rem] overflow-hidden bg-white">
         <CardHeader className="space-y-1 text-center pb-6 pt-10">
           <div className="flex justify-center items-center gap-2 mb-4">
@@ -201,7 +215,7 @@ export default function RegisterPage() {
                 <form onSubmit={handlePhoneSubmit} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-2">Namba ya Simu</Label>
-                    <Input id="phoneNumber" type="tel" placeholder="0755050494" className="bg-slate-50 border-none h-14 rounded-2xl text-lg px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                    <Input id="phoneNumber" type="tel" placeholder="0755 050 494" className="bg-slate-50 border-none h-14 rounded-2xl text-lg px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
                     <p className="text-[10px] text-slate-400 font-bold ml-2">Utatumiwa namba ya siri (OTP) mara moja.</p>
                   </div>
                   <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Pata OTP Sasa</Button>

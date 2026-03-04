@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -96,45 +95,73 @@ export default function LoginPage() {
   const setupRecaptcha = () => {
     if (!auth || !recaptchaContainerRef.current) return;
     try {
+      // Clear existing verifier if it exists to avoid network-request-failed on retries
       if ((window as any).recaptchaVerifier) {
         (window as any).recaptchaVerifier.clear();
       }
-      (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, { size: 'invisible' });
-      return (window as any).recaptchaVerifier;
+      const verifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, { 
+        size: 'invisible',
+        callback: () => {
+          console.log('reCAPTCHA solved');
+        },
+        'expired-callback': () => {
+          console.warn('reCAPTCHA expired');
+        }
+      });
+      (window as any).recaptchaVerifier = verifier;
+      return verifier;
     } catch (e) {
-      console.error(e);
+      console.error('reCAPTCHA Setup Error:', e);
+      return null;
     }
   };
 
   const formatPhoneForFirebase = (phone: string) => {
-    let cleaned = phone.trim().replace(/\s+/g, '');
-    // Kama inaanza na 0, badilisha iwe +255 (TZ)
+    let cleaned = phone.trim().replace(/\D/g, ''); // Ondoa kila kitu kisicho namba
+    // Kama inaanza na 0, badilisha iwe +255
     if (cleaned.startsWith('0')) {
       return `+255${cleaned.substring(1)}`;
     }
-    // Kama haina +, na ni namba ya kawaida, ongeza +255
-    if (!cleaned.startsWith('+')) {
+    // Kama inaanza na 255 bila +, ongeza +
+    if (cleaned.startsWith('255') && cleaned.length >= 12) {
+      return `+${cleaned}`;
+    }
+    // Kama ni fupi (mfano 755...), ongeza +255
+    if (cleaned.length === 9) {
       return `+255${cleaned}`;
     }
-    return cleaned;
+    return `+${cleaned}`; // General fallback
   };
 
   const handlePhoneSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth) return;
     
+    if (phoneNumber.length < 9) {
+      toast({ variant: 'destructive', title: 'Namba fupi mno', description: 'Tafadhali weka namba sahihi (mfano: 0755...)' });
+      return;
+    }
+
     const formattedPhone = formatPhoneForFirebase(phoneNumber);
     setLoading(true);
     try {
       const verifier = setupRecaptcha();
-      if (!verifier) throw new Error('Recaptcha failed');
+      if (!verifier) {
+        throw new Error('Haikuweza kuanzisha mfumo wa usalama (reCAPTCHA).');
+      }
       const result = await signInWithPhoneNumber(auth, formattedPhone, verifier);
       setConfirmationResult(result);
       setShowOtp(true);
       toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
-      console.error(error);
-      toast({ variant: 'destructive', title: 'Hitilafu ya Simu', description: 'Hakikisha namba ni sahihi na Phone Auth imewashwa Firebase.' });
+      console.error('Phone Auth Error:', error);
+      toast({ 
+        variant: 'destructive', 
+        title: 'Hitilafu ya Simu', 
+        description: error.code === 'auth/network-request-failed' 
+          ? 'Tatizo la mtandao au API Key. Hakikisha mtandao upo vizuri.' 
+          : 'Hakikisha namba ni sahihi na huduma ya simu imewashwa Firebase.' 
+      });
     } finally {
       setLoading(false);
     }
@@ -175,7 +202,8 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen w-full flex-col lg:flex-row bg-[#F0F2F5]">
-      <div ref={recaptchaContainerRef} />
+      {/* Invisible ReCAPTCHA container */}
+      <div ref={recaptchaContainerRef} className="hidden" />
       
       {/* Visual Content Preview */}
       <div className="hidden lg:flex lg:w-1/2 flex-col p-12 justify-center items-center bg-primary overflow-hidden relative">
@@ -282,8 +310,16 @@ export default function LoginPage() {
                     <form onSubmit={handlePhoneSubmit} className="space-y-4">
                       <div className="space-y-2">
                         <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase ml-2">Namba ya Simu</Label>
-                        <Input id="phoneNumber" type="tel" placeholder="Mfano: 0755050494" className="bg-slate-50 border-none h-14 rounded-2xl text-lg px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
-                        <p className="text-[10px] text-slate-400 ml-2 font-bold italic">Namba yako inapaswa kuanza na 07 au 06.</p>
+                        <Input 
+                          id="phoneNumber" 
+                          type="tel" 
+                          placeholder="Mfano: 0755 050 494" 
+                          className="bg-slate-50 border-none h-14 rounded-2xl text-lg px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" 
+                          required 
+                          value={phoneNumber} 
+                          onChange={(e) => setPhoneNumber(e.target.value)} 
+                        />
+                        <p className="text-[10px] text-slate-400 ml-2 font-bold italic">Andika namba yako ya kawaida (mfano 07... au 06...)</p>
                       </div>
                       <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Pata OTP</Button>
                     </form>
