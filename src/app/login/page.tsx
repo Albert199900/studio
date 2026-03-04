@@ -12,7 +12,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { MessageCircle, Loader2, ArrowLeft, Download, Timer } from 'lucide-react';
+import { MessageCircle, Loader2, ArrowLeft, Download, Timer, ShieldCheck } from 'lucide-react';
 import { useAuth, useUser, useFirestore } from '@/firebase';
 import { 
   signInWithPopup, 
@@ -79,26 +79,19 @@ export default function LoginPage() {
   };
 
   const formatPhoneForFirebase = (phone: string) => {
-    // Remove all non-digits
     let cleaned = phone.trim().replace(/\D/g, '');
     
-    // Tanzania logic: 
-    // If it starts with 0 (e.g., 0755050494), replace it with +255
-    if (cleaned.startsWith('0')) {
+    // Tanzania: 0755... -> +255755...
+    if (cleaned.startsWith('0') && cleaned.length >= 10) {
       return `+255${cleaned.substring(1)}`;
     }
     
-    // If it starts with 255 but follows with a 0 (e.g., 2550755...), remove the 0
-    if (cleaned.startsWith('2550')) {
-      return `+255${cleaned.substring(4)}`;
-    }
-
-    // If it starts with 255 (e.g., 255755...), just add the +
-    if (cleaned.startsWith('255')) {
+    // Already has 255 but no +
+    if (cleaned.startsWith('255') && cleaned.length >= 12) {
       return `+${cleaned}`;
     }
-    
-    // Default to adding +255 if it's just 9 digits
+
+    // Just 9 digits (755...)
     if (cleaned.length === 9) {
       return `+255${cleaned}`;
     }
@@ -115,13 +108,13 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const verifier = setupRecaptcha();
-      if (!verifier) throw new Error('Haikuweza kuanzisha mfumo wa usalama (reCAPTCHA).');
+      if (!verifier) throw new Error('Haikuweza kuanzisha mfumo wa usalama.');
       
       const result = await signInWithPhoneNumber(auth, formattedPhone, verifier);
       setConfirmationResult(result);
       setShowOtp(true);
       setTimer(40);
-      toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
+      toast({ title: 'OTP Imetumwa', description: `Namba imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
       console.error('Phone Auth Error:', error);
       toast({ 
@@ -153,14 +146,13 @@ export default function LoginPage() {
           phoneNumber: user.phoneNumber,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-          likesCount: 0,
         }, { merge: true });
       }
 
-      toast({ title: 'Karibu WSendy!', description: 'Umeingia kwa mafanikio.' });
+      toast({ title: 'Karibu!', description: 'Umeingia kwa mafanikio.' });
       router.push('/dashboard');
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Namba ya siri mbaya', description: 'OTP uliyoweka siyo sahihi.' });
+      toast({ variant: 'destructive', title: 'Namba ya siri mbaya', description: 'OTP siyo sahihi.' });
     } finally {
       setLoading(false);
     }
@@ -188,7 +180,7 @@ export default function LoginPage() {
       router.push('/dashboard');
     } catch (error: any) {
       console.error('Google Login Error:', error);
-      toast({ variant: 'destructive', title: 'Imeshindikana', description: 'Google login imekataliwa. Tafadhali jaribu tena.' });
+      toast({ variant: 'destructive', title: 'Imeshindikana', description: 'Google login imeshindikana. Tafadhali jaribu tena.' });
     } finally {
       setLoading(false);
     }
@@ -206,30 +198,21 @@ export default function LoginPage() {
         <div className="absolute inset-0 opacity-20 bg-[url('https://picsum.photos/seed/bg/1000/1000')] bg-cover"></div>
         <div className="z-10 w-full max-w-xl space-y-8 text-center lg:text-left">
           <div className="flex items-center gap-4 mb-8 justify-center lg:justify-start">
-             <div className="p-6 bg-white rounded-[2.5rem] shadow-2xl">
-               <MessageCircle className="h-16 w-16 text-primary" />
+             <div className="p-6 bg-white rounded-[2.5rem] shadow-2xl text-primary">
+               <MessageCircle className="h-16 w-16" />
              </div>
              <div className="flex flex-col">
                 <h2 className="text-7xl font-black tracking-tighter leading-none">WSendy</h2>
-                <span className="text-primary-foreground/90 font-bold tracking-[0.3em] text-xs mt-2 uppercase">Kabonge General & Service</span>
+                <span className="text-primary-foreground/90 font-bold tracking-[0.3em] text-xs mt-2 uppercase">Vipaji Tanzania</span>
              </div>
           </div>
-          <h3 className="text-4xl font-black leading-tight">Onyesha Kipaji Chako kwa Dunia nzima!</h3>
-          <p className="text-xl font-medium opacity-90">App bora ya kijamii iliyoundwa kwa ajili ya vipaji vya Tanzania na Afrika.</p>
+          <h3 className="text-4xl font-black leading-tight">Onyesha Dunia Kipaji Chako!</h3>
+          <p className="text-xl font-medium opacity-90">App bora ya kijamii inayounganisha vijana wa Tanzania na Afrika.</p>
         </div>
       </div>
 
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md">
-          <div className="flex justify-between items-center mb-6">
-            <Button asChild variant="ghost" className="hover:bg-slate-200 rounded-full font-bold">
-              <Link href="/dashboard"><ArrowLeft className="mr-2 h-4 w-4" /> Feed ya Vipaji</Link>
-            </Button>
-            <Button asChild variant="outline" className="border-primary text-primary rounded-full font-bold">
-              <Link href="/download"><Download className="mr-2 h-4 w-4" /> Pakua App</Link>
-            </Button>
-          </div>
-          
           <Card className="shadow-2xl border-none rounded-[3rem] overflow-hidden bg-white">
             <CardHeader className="space-y-2 text-center pb-8 pt-12 px-10">
               <CardTitle className="text-3xl font-bold text-slate-900">Karibu WSendy</CardTitle>
@@ -241,14 +224,14 @@ export default function LoginPage() {
                 Ingia na Google
               </Button>
 
-              <div className="relative"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-100" /></div><div className="relative flex justify-center text-[10px] uppercase font-black tracking-widest text-slate-400 bg-white px-4">Au tumia namba ya simu</div></div>
+              <div className="relative"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-100" /></div><div className="relative flex justify-center text-[10px] uppercase font-black tracking-widest text-slate-400 bg-white px-4">Au kwa simu</div></div>
 
               {!showOtp ? (
                 <form onSubmit={handlePhoneSubmit} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase ml-2">Namba ya Simu Afrika</Label>
+                    <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase ml-2">Namba ya Simu (07...)</Label>
                     <Input id="phoneNumber" type="tel" placeholder="0755 050 494" className="bg-slate-50 border-none h-14 rounded-2xl px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
-                    <p className="text-[10px] text-slate-400 font-bold ml-2 italic">Andika namba yako kawaida (mfano: 0755... au 0655...). App itaweka +255 yenyewe.</p>
+                    <p className="text-[10px] text-slate-400 font-bold ml-2">App itaongeza +255 yenyewe.</p>
                   </div>
                   <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Pata OTP Sasa</Button>
                 </form>
@@ -267,15 +250,14 @@ export default function LoginPage() {
                   </div>
                   <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Hakiki na Ingia</Button>
                   {timer === 0 && (
-                    <Button variant="outline" className="w-full text-xs font-black rounded-xl border-dashed border-primary/30" onClick={handlePhoneSubmit} disabled={loading}>Tuma tena OTP</Button>
+                    <Button variant="outline" className="w-full text-xs font-black rounded-xl border-dashed" onClick={handlePhoneSubmit} disabled={loading}>Tuma tena OTP</Button>
                   )}
-                  <Button variant="link" className="w-full text-xs font-bold text-slate-400" onClick={() => setShowOtp(false)}>Badilisha Namba</Button>
                 </form>
               )}
 
               <div className="text-center text-sm pt-4">
-                <span className="text-slate-500 font-bold">Hujajisajili bado? </span>
-                <Link href="/register" className="font-black text-primary hover:underline">Jisajili Bure</Link>
+                <span className="text-slate-500 font-bold">Hujajisajili? </span>
+                <Link href="/register" className="font-black text-primary hover:underline">Jiunge Bure</Link>
               </div>
             </CardContent>
           </Card>

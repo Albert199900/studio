@@ -22,18 +22,18 @@ service cloud.firestore {
      */
     match /user_profiles/{userId} {
       allow read: if true;
-      allow create, update: if isOwner(userId);
-      allow delete: if isOwner(userId);
+      allow create, update, delete: if isOwner(userId);
     }
 
     /**
      * @description Public posts visible to everyone.
-     * Explicitly allowed 'list' and 'get' to ensure feed works.
      */
     match /posts/{postId} {
-      allow read, list, get: if true;
+      allow read: if true;
+      allow list: if true;
+      allow get: if true;
       allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && resource.data.creatorId == request.auth.uid;
+      allow update, delete: if isSignedIn() && (resource.data.creatorId == request.auth.uid || request.auth.uid == resource.data.creatorId);
     }
 
     /**
@@ -41,20 +41,14 @@ service cloud.firestore {
      */
     match /conversations/{conversationId} {
       allow read, write: if isSignedIn();
-    }
-
-    /**
-     * @description Messages within a conversation.
-     */
-    match /conversations/{conversationId}/messages/{messageId} {
-      allow read, write: if isSignedIn();
-    }
-
-    /**
-     * @description AI Reports for conversations.
-     */
-    match /conversations/{conversationId}/reports/{reportId} {
-      allow read, write: if isSignedIn();
+      
+      match /messages/{messageId} {
+        allow read, write: if isSignedIn();
+      }
+      
+      match /reports/{reportId} {
+        allow read, write: if isSignedIn();
+      }
     }
   }
 }

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemoFirebase, useCollection, useFirestore, useUser } from '@/firebase';
@@ -28,9 +29,9 @@ export default function DashboardPage() {
     return query(collection(db, 'posts'), orderBy('timestamp', 'desc'));
   }, [db]);
 
-  const { data: posts, loading } = useCollection<Post>(postsQuery);
+  const { data: posts, isLoading } = useCollection<Post>(postsQuery);
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex h-full items-center justify-center min-h-[60vh]">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -76,7 +77,7 @@ export default function DashboardPage() {
           <Star className="h-16 w-16 text-yellow-400 mx-auto mb-6 animate-spin-slow" />
           <h2 className="text-3xl font-black text-white mb-3 tracking-tight">Karibu WSendy!</h2>
           <p className="text-sm text-white/90 mb-8 font-bold leading-relaxed max-w-sm mx-auto">
-            Tazama vipaji vya Tanzania hapa bure kwenye mitandao yote. Kujiunga na kuanza kuposti, pakua app yetu sasa!
+            Tazama vipaji vya Tanzania hapa bure kwenye mitandao yote. Kujiunga na kuanza kuposti, pakua app sasa!
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
             <Button asChild size="lg" className="rounded-2xl px-10 shadow-2xl bg-white text-primary hover:bg-slate-100 font-black text-lg h-16">
@@ -89,10 +90,10 @@ export default function DashboardPage() {
         </Card>
       )}
 
-      {posts?.length === 0 && (
+      {(!posts || posts.length === 0) && (
         <Card className="p-16 text-center text-muted-foreground border-dashed border-2 rounded-[3rem] bg-slate-50">
           <PlayCircle className="h-16 w-16 mx-auto mb-4 opacity-10" />
-          <p className="font-black">Hakuna posts zozote kwenye database kwa sasa. Kuwa wa kwanza!</p>
+          <p className="font-black">Hakuna posts zozote kwa sasa. Kuwa wa kwanza!</p>
         </Card>
       )}
 
@@ -106,7 +107,7 @@ export default function DashboardPage() {
             <div className="flex flex-col">
               <span className="font-black text-lg text-slate-900 leading-none">{post.creatorName}</span>
               <span className="text-[10px] text-primary font-black uppercase tracking-widest mt-1">
-                Creator • {new Date(post.timestamp).toLocaleDateString()}
+                Muundaji • {new Date(post.timestamp).toLocaleDateString()}
               </span>
             </div>
           </CardHeader>
@@ -146,15 +147,6 @@ export default function DashboardPage() {
           </CardFooter>
         </Card>
       ))}
-      
-      {!user && posts && posts.length > 0 && (
-        <div className="text-center py-20 bg-white rounded-[4rem] mt-10 shadow-2xl border-2 border-primary/5">
-          <h3 className="text-2xl font-black mb-6 italic uppercase tracking-tighter">Umevutiwa?</h3>
-          <Button asChild size="lg" className="rounded-full px-16 shadow-2xl animate-pulse bg-primary hover:bg-primary/90 text-xl h-20 font-black">
-            <Link href="/register">Jiunge Sasa</Link>
-          </Button>
-        </div>
-      )}
     </div>
   );
 }
