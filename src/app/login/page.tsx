@@ -68,9 +68,6 @@ export default function LoginPage() {
         size: 'invisible',
         callback: () => {
           console.log('reCAPTCHA solved');
-        },
-        'expired-callback': () => {
-          console.log('reCAPTCHA expired');
         }
       });
       (window as any).recaptchaVerifier = verifier;
@@ -82,21 +79,28 @@ export default function LoginPage() {
   };
 
   const formatPhoneForFirebase = (phone: string) => {
+    // Remove all non-digits
     let cleaned = phone.trim().replace(/\D/g, '');
     
-    // Tanzania logic: If starts with 0 (e.g., 0755050494)
-    if (cleaned.startsWith('0') && cleaned.length === 10) {
+    // Tanzania logic: 
+    // If it starts with 0 (e.g., 0755050494), replace it with +255
+    if (cleaned.startsWith('0')) {
       return `+255${cleaned.substring(1)}`;
     }
     
-    // If it's already 9 digits without leading 0
-    if (cleaned.length === 9) {
-      return `+255${cleaned}`;
+    // If it starts with 255 but follows with a 0 (e.g., 2550755...), remove the 0
+    if (cleaned.startsWith('2550')) {
+      return `+255${cleaned.substring(4)}`;
     }
 
-    // If it already has +255
-    if (cleaned.startsWith('255') && cleaned.length >= 12) {
+    // If it starts with 255 (e.g., 255755...), just add the +
+    if (cleaned.startsWith('255')) {
       return `+${cleaned}`;
+    }
+    
+    // Default to adding +255 if it's just 9 digits
+    if (cleaned.length === 9) {
+      return `+255${cleaned}`;
     }
 
     return phone.startsWith('+') ? phone : `+255${cleaned}`;
@@ -123,7 +127,7 @@ export default function LoginPage() {
       toast({ 
         variant: 'destructive', 
         title: 'Hitilafu', 
-        description: 'Imeshindikana kutuma OTP. Tafadhali hakikisha namba yako ni sahihi (mfano: 0755...)' 
+        description: 'Imeshindikana kutuma OTP. Hakikisha namba ni sahihi (mfano: 0755...)' 
       });
     } finally {
       setLoading(false);
@@ -184,7 +188,7 @@ export default function LoginPage() {
       router.push('/dashboard');
     } catch (error: any) {
       console.error('Google Login Error:', error);
-      toast({ variant: 'destructive', title: 'Imeshindikana', description: 'Google login haijafanya kazi. Tafadhali jaribu tena.' });
+      toast({ variant: 'destructive', title: 'Imeshindikana', description: 'Google login imekataliwa. Tafadhali jaribu tena.' });
     } finally {
       setLoading(false);
     }
@@ -244,7 +248,7 @@ export default function LoginPage() {
                   <div className="space-y-2">
                     <Label htmlFor="phoneNumber" className="text-xs font-bold text-slate-500 uppercase ml-2">Namba ya Simu Afrika</Label>
                     <Input id="phoneNumber" type="tel" placeholder="0755 050 494" className="bg-slate-50 border-none h-14 rounded-2xl px-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
-                    <p className="text-[10px] text-slate-400 font-bold ml-2 italic">Anza na 07... au 06... App itaweka +255 moja kwa moja</p>
+                    <p className="text-[10px] text-slate-400 font-bold ml-2 italic">Andika namba yako kawaida (mfano: 0755... au 0655...). App itaweka +255 yenyewe.</p>
                   </div>
                   <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90" disabled={loading}>Pata OTP Sasa</Button>
                 </form>
