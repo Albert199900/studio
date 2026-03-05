@@ -62,12 +62,12 @@ export default function DashboardPage() {
         throw new Error('Native share not supported');
       }
     } catch (err) {
-      // Fallback kwa desktop au browser zisizoshare
+      // Fallback kwa desktop au browser zisizoshare/zinazozuia ruhusa
       try {
         await navigator.clipboard.writeText(shareUrl);
         toast({ 
           title: "Link Imekopiwa!", 
-          description: "Sasa unaweza kuituma kwa marafiki zako kwenye WhatsApp, Facebook, au TikTok." 
+          description: "Sasa unaweza kuituma kwa marafiki zako kwenye WhatsApp, Facebook, TikTok au Instagram." 
         });
       } catch (clipboardErr) {
         toast({ variant: 'destructive', title: "Hitilafu", description: "Imeshindwa kukopi link." });
