@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Card } from "./ui/card";
 import { Info } from "lucide-react";
 
@@ -11,13 +11,17 @@ declare global {
 }
 
 export function AdBanner() {
+  const initialized = useRef(false);
+
   useEffect(() => {
-    try {
-      if (typeof window !== 'undefined' && window.adsbygoogle) {
+    // Only push if not already initialized to prevent "All 'ins' elements already have ads" error
+    if (typeof window !== 'undefined' && window.adsbygoogle && !initialized.current) {
+      try {
         window.adsbygoogle.push({});
+        initialized.current = true;
+      } catch (err) {
+        // We ignore initialization errors from AdSense as they are often non-fatal
       }
-    } catch (err) {
-      console.error('AdSense error:', err);
     }
   }, []);
 

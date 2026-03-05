@@ -23,6 +23,7 @@ service cloud.firestore {
     }
 
     // Ruhusu kila mtu kuona posts (vipaji) bila kizuizi chochote (read/list)
+    // Hii inatatua kosa la "Missing or insufficient permissions" kwenye Feed
     match /posts/{postId} {
       allow read, get, list: if true;
       allow create: if isSignedIn();
