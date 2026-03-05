@@ -94,12 +94,31 @@
           "type": "number",
           "description": "Total number of likes received by the post."
         },
+        "commentsCount": {
+          "type": "number",
+          "description": "Total number of comments on the post."
+        },
         "backgroundColor": {
           "type": "string",
           "description": "Optional background gradient or color for text stories."
         }
       },
       "required": ["id", "creatorId", "creatorName", "type", "description", "timestamp", "likesCount"]
+    },
+    "Comment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Comment",
+      "type": "object",
+      "description": "A comment on a specific post.",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userAvatar": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["userId", "userName", "text", "timestamp"]
     }
   },
   "auth": {
@@ -141,6 +160,20 @@
               "name": "postId",
               "description": "The unique identifier for the post."
             }
+          ]
+        }
+      },
+      {
+        "path": "/posts/{postId}/comments/{commentId}",
+        "definition": {
+          "entityName": "Comment",
+          "schema": {
+            "$ref": "#/backend/entities/Comment"
+          },
+          "description": "Stores comments for a specific post.",
+          "params": [
+            { "name": "postId" },
+            { "name": "commentId" }
           ]
         }
       }

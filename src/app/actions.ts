@@ -109,6 +109,36 @@ export async function likePostAction(postId: string) {
   }
 }
 
+export async function addCommentAction(postId: string, userId: string, userName: string, text: string, userAvatar?: string) {
+  try {
+    const moderation = await moderateContent({ text });
+    if (!moderation.isSafe) {
+      return { error: `Maoni yamezuiliwa: ${moderation.reason}` };
+    }
+
+    const { firestore } = initializeFirebase();
+    const postRef = doc(firestore, 'posts', postId);
+    const commentsRef = collection(postRef, 'comments');
+
+    addDoc(commentsRef, {
+      userId,
+      userName,
+      userAvatar: userAvatar || '',
+      text,
+      timestamp: Date.now()
+    });
+
+    updateDoc(postRef, {
+      commentsCount: increment(1)
+    });
+
+    return { success: true };
+  } catch (e) {
+    console.error('Comment error:', e);
+    return { error: 'Imeshindikana kuweka maoni.' };
+  }
+}
+
 export async function handleGlobalSearch(query: string) {
   try {
     const results = await performGlobalSearch({ query });

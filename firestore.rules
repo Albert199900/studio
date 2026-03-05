@@ -3,11 +3,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * WSendy Security Rules - Mfumo Fungufu (Public Feed)
-     * Ruhusa za kusoma (list/get) posts na profiles ziko wazi kwa kila mtu.
-     */
-
     function isSignedIn() {
       return request.auth != null;
     }
@@ -16,21 +11,30 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // User Profiles - Publicly readable, only owner can write
+    // User Profiles
     match /user_profiles/{userId} {
       allow read, get, list: if true;
       allow create, update: if isOwner(userId);
     }
 
-    // Posts - Publicly readable Feed, only signed in users can create, only owners can edit/delete
-    match /databases/{database}/documents/posts/{postId} {
+    // Posts
+    match /posts/{postId} {
       allow read, get, list: if true;
       allow create: if isSignedIn();
-      allow update: if isSignedIn() && (request.auth.uid == resource.data.creatorId || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'commentsCount']));
+      allow update: if isSignedIn() && (
+        request.auth.uid == resource.data.creatorId || 
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'commentsCount'])
+      );
       allow delete: if isSignedIn() && request.auth.uid == resource.data.creatorId;
+
+      // Comments sub-collection
+      match /comments/{commentId} {
+        allow read, list: if true;
+        allow create: if isSignedIn();
+        allow delete: if isSignedIn() && request.auth.uid == resource.data.userId;
+      }
     }
 
-    // Default Fallback
     match /{document=**} {
       allow read: if true;
       allow write: if isSignedIn();

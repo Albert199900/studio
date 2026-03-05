@@ -14,12 +14,14 @@ import { AdBanner } from '@/components/ad-banner';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { likePostAction } from '@/app/actions';
+import { CommentSection } from '@/components/comment-section';
 
 export default function DashboardPage() {
   const db = useFirestore();
   const { user } = useUser();
   const { toast } = useToast();
   const [weather, setWeather] = useState<{ temp: string; status: string }>({ temp: '28°C', status: 'Jua Kali' });
+  const [activeCommentPost, setActiveCommentPost] = useState<string | null>(null);
 
   // Simulate weather fetch
   useEffect(() => {
@@ -50,7 +52,7 @@ export default function DashboardPage() {
   const handleShare = async (post: Post) => {
     const shareData = {
       title: 'WSendy Post',
-      text: post.description,
+      text: `${post.creatorName} ameposti kipaji kipya: "${post.description}"`,
       url: window.location.href,
     };
 
@@ -59,7 +61,7 @@ export default function DashboardPage() {
         await navigator.share(shareData);
       } else {
         await navigator.clipboard.writeText(window.location.href);
-        toast({ title: "Link Imekopiwa!", description: "Tuma link hii kwa marafiki zako." });
+        toast({ title: "Link Imekopiwa!", description: "Tuma link hii kwa marafiki zako kwenye WhatsApp, Facebook n.k." });
       }
     } catch (err) {
       console.error('Share failed:', err);
@@ -72,14 +74,24 @@ export default function DashboardPage() {
       return;
     }
     
-    const link = document.createElement('a');
-    link.href = post.url;
-    link.download = `wsendy-content-${post.id}`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    toast({ title: "Upakuaji Unaanza", description: "Maudhui yanapakuliwa kwenye kifaa chako." });
+    toast({ title: "Upakuaji Unaanza", description: "Maudhui yanapakuliwa kwenye kifaa chako..." });
+
+    fetch(post.url)
+      .then(resp => resp.blob())
+      .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        const extension = post.type === 'video' ? 'mp4' : 'jpg';
+        a.download = `wsendy-${post.id}.${extension}`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+      })
+      .catch(() => {
+        toast({ variant: 'destructive', title: 'Upakuaji Umefeli', description: 'Jaribu tena baadae.' });
+      });
   };
 
   if (isLoading) {
@@ -184,7 +196,12 @@ export default function DashboardPage() {
                 <span className="font-black text-sm">{post.likesCount || 0}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" className="text-slate-600 hover:text-primary hover:bg-primary/5 transition-all">
+                <Button 
+                  onClick={() => setActiveCommentPost(activeCommentPost === post.id ? null : post.id)} 
+                  variant="ghost" 
+                  size="icon" 
+                  className={cn("text-slate-600 hover:text-primary hover:bg-primary/5 transition-all", activeCommentPost === post.id && "text-primary bg-primary/5")}
+                >
                   <MessageCircle className="h-7 w-7" />
                 </Button>
                 <span className="font-black text-sm">{post.commentsCount || 0}</span>
@@ -197,6 +214,12 @@ export default function DashboardPage() {
               <div className="text-base leading-relaxed text-slate-800 font-medium">
                 <span className="font-black mr-2 text-primary">{post.creatorName}</span>
                 {post.description}
+              </div>
+            )}
+            
+            {activeCommentPost === post.id && (
+              <div className="w-full mt-4 border-t pt-4">
+                <CommentSection postId={post.id} />
               </div>
             )}
           </CardFooter>
