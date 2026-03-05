@@ -38,7 +38,7 @@ import { useState } from 'react';
 export default function DashboardLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: React.Node;
 }) {
   const { user, loading } = useUser();
   const pathname = usePathname();
@@ -75,50 +75,50 @@ export default function DashboardLayout({
       <AppSidebar />
       <SidebarInset>
         {/* Header - Fixed Top Menu */}
-        <header className="flex h-16 items-center border-b px-4 md:px-6 justify-between bg-white/95 backdrop-blur-md sticky top-0 z-50 shadow-sm border-primary/10">
+        <header className="flex h-20 items-center border-b px-4 md:px-6 justify-between bg-white/95 backdrop-blur-md sticky top-0 z-50 shadow-sm border-primary/10">
            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
               <Link href="/dashboard" className="flex items-center gap-2">
-                <div className="bg-primary p-1.5 rounded-lg shadow-lg shadow-primary/20">
-                  <MessageCircle className="h-5 w-5 text-white" />
+                <div className="bg-primary p-2 rounded-xl shadow-lg shadow-primary/20">
+                  <MessageCircle className="h-7 w-7 text-white" />
                 </div>
-                <h2 className="text-xl font-black italic uppercase tracking-tighter text-primary leading-none hidden sm:block">WSendy</h2>
+                <h2 className="text-2xl font-black italic uppercase tracking-tighter text-primary leading-none hidden sm:block">WSendy</h2>
               </Link>
               
-              {/* Music Icon kati ya logo/comment na search bar */}
+              {/* Music Icon kati ya logo/comment na search bar - Increased Size */}
               <Button asChild size="icon" variant="ghost" className={cn(
-                "rounded-full text-slate-400 hover:text-primary transition-all",
+                "rounded-full h-12 w-12 text-slate-400 hover:text-primary transition-all",
                 pathname === '/music' && "text-primary bg-primary/5"
               )}>
                 <Link href="/music">
-                  <Music className="h-5 w-5" />
+                  <Music className="h-7 w-7" />
                 </Link>
               </Button>
            </div>
            
            {/* Desktop/Tablet Search Bar */}
            <form onSubmit={handleSearchSubmit} className="flex-1 max-w-md mx-4 hidden md:flex relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
               <input 
                 type="text" 
                 placeholder="Tafuta vipaji au habari..." 
-                className="w-full bg-slate-50 border-none rounded-full h-10 pl-10 pr-4 text-sm font-bold focus:ring-2 focus:ring-primary shadow-inner"
+                className="w-full bg-slate-50 border-none rounded-full h-12 pl-12 pr-4 text-sm font-bold focus:ring-2 focus:ring-primary shadow-inner"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
            </form>
 
-           <div className="flex items-center gap-2">
-             <Button asChild size="icon" variant="ghost" className="rounded-full text-slate-400 hover:text-primary md:hidden">
-                <Link href="/search"><Search className="h-5 w-5" /></Link>
+           <div className="flex items-center gap-2 sm:gap-4">
+             <Button asChild size="icon" variant="ghost" className="rounded-full h-12 w-12 text-slate-400 hover:text-primary md:hidden">
+                <Link href="/search"><Search className="h-7 w-7" /></Link>
              </Button>
              
-             <Button asChild variant="outline" size="sm" className="hidden xl:flex border-primary border-2 text-primary font-black rounded-full h-9 px-5 hover:bg-primary/5">
-                <Link href="/download"><Download className="mr-2 h-4 w-4" /> Download App</Link>
+             <Button asChild variant="outline" size="sm" className="hidden xl:flex border-primary border-2 text-primary font-black rounded-full h-11 px-6 hover:bg-primary/5">
+                <Link href="/download"><Download className="mr-2 h-5 w-5" /> Download App</Link>
              </Button>
 
              {!loading && !user && (
                <div className="flex items-center gap-2">
-                  <Button asChild size="sm" className="shadow-xl bg-primary rounded-full font-black px-6 h-9">
+                  <Button asChild size="sm" className="shadow-xl bg-primary rounded-full font-black px-8 h-11">
                     <Link href="/login">Ingia</Link>
                   </Button>
                </div>
@@ -126,15 +126,15 @@ export default function DashboardLayout({
              
              {user && (
                <div className="flex items-center gap-1 md:gap-3">
-                  <Button size="icon" variant="ghost" className="rounded-full text-slate-400 relative">
-                    <Bell className="h-5 w-5" />
-                    <span className="absolute top-2 right-2 h-2 w-2 bg-red-500 rounded-full border-2 border-white"></span>
+                  <Button size="icon" variant="ghost" className="rounded-full h-12 w-12 text-slate-400 relative">
+                    <Bell className="h-7 w-7" />
+                    <span className="absolute top-3 right-3 h-2.5 w-2.5 bg-red-500 rounded-full border-2 border-white"></span>
                   </Button>
 
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button size="icon" variant="ghost" className="rounded-full text-slate-400 hover:text-primary">
-                        <MoreVertical className="h-5 w-5" />
+                      <Button size="icon" variant="ghost" className="rounded-full h-12 w-12 text-slate-400 hover:text-primary">
+                        <MoreVertical className="h-7 w-7" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-64 rounded-2xl shadow-2xl border-primary/10 p-2">
@@ -214,7 +214,7 @@ export default function DashboardLayout({
                   isActive ? "text-primary" : "text-slate-400"
                 )}
               >
-                <item.icon className={cn("h-5 w-5", isActive ? "stroke-[3px]" : "stroke-[2px]")} />
+                <item.icon className={cn("h-6 w-6", isActive ? "stroke-[3px]" : "stroke-[2px]")} />
                 <span className="text-[9px] font-black uppercase tracking-widest">{item.label}</span>
               </Link>
             );

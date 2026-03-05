@@ -10,13 +10,13 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // User Profiles - Ruhusu kila mtu kusoma, mmiliki pekee kuandika
+    // User Profiles - Kila mtu anaweza kusoma list ili kuona wasifu wa wengine
     match /user_profiles/{userId} {
       allow read, get, list: if true;
       allow create, update: if isOwner(userId);
     }
 
-    // Posts - Ruhusu kila mtu kusoma na list bila kizuizi
+    // Posts - Ruhusu kila mtu kusoma na list bila kizuizi ili Feed ifanye kazi
     match /posts/{postId} {
       allow read, get, list: if true;
       allow create: if isSignedIn();
