@@ -20,7 +20,7 @@ service cloud.firestore {
     match /user_profiles/{userId} {
       allow read, get, list: if true;
       allow create, update: if isOwner(userId);
-      allow delete: if false; // Usalama zaidi
+      allow delete: if false;
     }
 
     // Ruhusu kila mtu kuona posts (vipaji)

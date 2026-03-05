@@ -39,12 +39,6 @@ export const navItems: NavItem[] = [
     tooltip: 'Wasifu Wangu',
   },
   {
-    href: '/donate',
-    label: 'Donate',
-    icon: Heart,
-    tooltip: 'Tuunge Mkono',
-  },
-  {
     href: '/download',
     label: 'Pakua App',
     icon: Download,

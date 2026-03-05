@@ -1,4 +1,3 @@
-
 'use client';
 
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
@@ -79,9 +78,6 @@ export default function DashboardLayout({
            <nav className="hidden lg:flex items-center gap-6">
               <Link href="/dashboard" className={cn("text-[10px] font-black uppercase tracking-widest transition-all", pathname === '/dashboard' ? "text-primary border-b-2 border-primary pb-1" : "text-slate-400 hover:text-primary")}>Home</Link>
               <Link href="/live" className={cn("text-[10px] font-black uppercase tracking-widest transition-all", pathname === '/live' ? "text-primary border-b-2 border-primary pb-1" : "text-slate-400 hover:text-primary")}>Live</Link>
-              <Link href="/donate" className={cn("text-[10px] font-black uppercase tracking-widest transition-all", pathname === '/donate' ? "text-primary border-b-2 border-primary pb-1" : "text-slate-400 hover:text-primary")}>
-                <div className="flex items-center gap-1"><CreditCard className="h-3 w-3" /> Payments</div>
-              </Link>
               <button onClick={handleShareApp} className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-primary flex items-center gap-1">
                 <Share2 className="h-3 w-3" /> Share App
               </button>
@@ -111,46 +107,58 @@ export default function DashboardLayout({
                     <span className="absolute top-2 right-2 h-2 w-2 bg-red-500 rounded-full border-2 border-white"></span>
                   </Button>
 
-                  {/* Vidoti vitatu kwa ajili ya Payment Settings na Waleti */}
+                  {/* Dropdown Menu kwa ajili ya Malipo, Waleti na Msaada */}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button size="icon" variant="ghost" className="rounded-full text-slate-400 hover:text-primary">
                         <MoreVertical className="h-5 w-5" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56 rounded-2xl shadow-2xl border-primary/10">
-                      <DropdownMenuLabel className="font-black italic uppercase text-[10px] tracking-widest text-primary">Chaguzi Zaidi</DropdownMenuLabel>
+                    <DropdownMenuContent align="end" className="w-64 rounded-2xl shadow-2xl border-primary/10 p-2">
+                      <DropdownMenuLabel className="font-black italic uppercase text-[10px] tracking-widest text-primary px-3 py-2">Fedha na Mipangilio</DropdownMenuLabel>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem asChild className="focus:bg-primary/5 rounded-xl cursor-pointer">
-                        <Link href="/settings/payments" className="flex items-center gap-3 py-2">
-                          <div className="bg-primary/10 p-2 rounded-lg text-primary">
-                            <Wallet className="h-4 w-4" />
+                        <Link href="/settings/payments" className="flex items-center gap-3 py-3">
+                          <div className="bg-primary/10 p-2.5 rounded-xl text-primary">
+                            <Wallet className="h-5 w-5" />
                           </div>
                           <div className="flex flex-col">
-                            <span className="font-bold text-sm">Waleti Yangu</span>
+                            <span className="font-bold text-sm">Waleti & Malipo</span>
                             <span className="text-[9px] text-muted-foreground uppercase font-black">Mobile Money & Bank</span>
                           </div>
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem asChild className="focus:bg-primary/5 rounded-xl cursor-pointer">
-                        <Link href="/settings/payments" className="flex items-center gap-3 py-2">
-                          <div className="bg-slate-100 p-2 rounded-lg text-slate-600">
-                            <Settings className="h-4 w-4" />
+                      <DropdownMenuItem asChild className="focus:bg-red-50 rounded-xl cursor-pointer">
+                        <Link href="/donate" className="flex items-center gap-3 py-3">
+                          <div className="bg-red-100 p-2.5 rounded-xl text-red-500">
+                            <Heart className="h-5 w-5" />
                           </div>
                           <div className="flex flex-col">
-                            <span className="font-bold text-sm">Payment Settings</span>
-                            <span className="text-[9px] text-muted-foreground uppercase font-black">Hariri taarifa zako</span>
+                            <span className="font-bold text-sm text-red-600">Michango</span>
+                            <span className="text-[9px] text-muted-foreground uppercase font-black">Support Creators</span>
+                          </div>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild className="focus:bg-primary/5 rounded-xl cursor-pointer">
+                        <Link href="/settings/payments" className="flex items-center gap-3 py-3">
+                          <div className="bg-slate-100 p-2.5 rounded-xl text-slate-600">
+                            <Settings className="h-5 w-5" />
+                          </div>
+                          <div className="flex flex-col">
+                            <span className="font-bold text-sm">Mipangilio</span>
+                            <span className="text-[9px] text-muted-foreground uppercase font-black">Akaunti Yako</span>
                           </div>
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem className="focus:bg-primary/5 rounded-xl cursor-pointer">
-                        <div className="flex items-center gap-3 py-2">
-                          <div className="bg-accent/10 p-2 rounded-lg text-accent">
-                            <ShieldCheck className="h-4 w-4" />
+                        <div className="flex items-center gap-3 py-3">
+                          <div className="bg-accent/10 p-2.5 rounded-xl text-accent">
+                            <ShieldCheck className="h-5 w-5" />
                           </div>
                           <div className="flex flex-col">
                             <span className="font-bold text-sm">Msaada</span>
-                            <span className="text-[9px] text-muted-foreground uppercase font-black">Technical Support</span>
+                            <span className="text-[9px] text-muted-foreground uppercase font-black">Tupigie Simu</span>
                           </div>
                         </div>
                       </DropdownMenuItem>
