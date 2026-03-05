@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemoFirebase, useCollection, useFirestore, useUser } from '@/firebase';
@@ -10,6 +9,7 @@ import { Heart, MessageCircle, Share2, Loader2, LogIn, PlayCircle, Star, Downloa
 import Link from 'next/link';
 import { Post } from '@/lib/types';
 import { useEffect, useState } from 'react';
+import { AdBanner } from '@/components/ad-banner';
 
 export default function DashboardPage() {
   const db = useFirestore();
@@ -90,13 +90,6 @@ export default function DashboardPage() {
         </Card>
       )}
 
-      {(!posts || posts.length === 0) && (
-        <Card className="p-16 text-center text-muted-foreground border-dashed border-2 rounded-[3rem] bg-slate-50">
-          <PlayCircle className="h-16 w-16 mx-auto mb-4 opacity-10" />
-          <p className="font-black">Hakuna posts zozote kwa sasa. Kuwa wa kwanza!</p>
-        </Card>
-      )}
-
       {posts?.map((post) => (
         <Card key={post.id} className="overflow-hidden border-none shadow-2xl rounded-[3rem] bg-white group">
           <CardHeader className="p-6 flex flex-row items-center gap-4">
@@ -147,6 +140,15 @@ export default function DashboardPage() {
           </CardFooter>
         </Card>
       ))}
+
+      <AdBanner />
+
+      {(!posts || posts.length === 0) && !isLoading && (
+        <Card className="p-16 text-center text-muted-foreground border-dashed border-2 rounded-[3rem] bg-slate-50">
+          <PlayCircle className="h-16 w-16 mx-auto mb-4 opacity-10" />
+          <p className="font-black">Hakuna posts zozote kwa sasa. Kuwa wa kwanza!</p>
+        </Card>
+      )}
     </div>
   );
 }

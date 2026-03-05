@@ -16,21 +16,20 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Ruhusu kila mtu kuona wasifu wa watumiaji
+    // Ruhusu kila mtu kuona wasifu wa watumiaji (lazima kwa ajili ya donations)
     match /user_profiles/{userId} {
-      allow read, get, list: if true;
+      allow read: if true;
       allow create, update: if isOwner(userId);
-      allow delete: if false;
     }
 
-    // Ruhusu kila mtu kuona posts (vipaji) bila kizuizi chochote cha list au get
+    // Ruhusu kila mtu kuona posts (vipaji) bila kizuizi
     match /posts/{postId} {
       allow read, get, list: if true;
       allow create: if isSignedIn();
       allow update, delete: if isSignedIn() && (resource.data.creatorId == request.auth.uid);
     }
 
-    // Conversations na Messages - kwa watumiaji walioingia tu
+    // Conversations na Messages
     match /conversations/{conversationId} {
       allow read, write: if isSignedIn();
       

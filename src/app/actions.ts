@@ -36,7 +36,7 @@ export async function createPostAction(formData: FormData) {
   }
 
   try {
-    // AI Content Moderation
+    // AI Content Moderation - Hii inaita Server Flow
     const moderation = await moderateContent({ text: validated.data.description });
     if (!moderation.isSafe) {
       return { error: `Maudhui yamezuiliwa: ${moderation.reason}` };
@@ -44,7 +44,7 @@ export async function createPostAction(formData: FormData) {
 
     const { firestore } = initializeFirebase();
     
-    // Tunatumia Client SDK hapa. Hatutumii await kuzuia blocking.
+    // Tunatumia Client SDK hapa. Hatutumii await kuzuia blocking ya UI.
     addDoc(collection(firestore, 'posts'), {
       ...validated.data,
       timestamp: Date.now(),
@@ -52,7 +52,6 @@ export async function createPostAction(formData: FormData) {
       likesCount: 0,
     });
     
-    // Hatutumii revalidatePath hapa kwani ni Client Component na Firestore ni real-time
     return { success: true };
   } catch (e) {
     console.error('Create Post Error:', e);
