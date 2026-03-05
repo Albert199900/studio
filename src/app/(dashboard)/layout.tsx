@@ -5,10 +5,11 @@ import { AppSidebar } from '@/components/app-sidebar';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useUser } from '@/firebase';
-import { MessageCircle, Download, LayoutDashboard, Video, User, Heart, Search, Bell, Menu } from 'lucide-react';
+import { MessageCircle, Download, LayoutDashboard, Video, User, Heart, Search, Bell, Share2, CreditCard } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { CreatePostDialog } from '@/components/create-post-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardLayout({
   children,
@@ -17,6 +18,16 @@ export default function DashboardLayout({
 }) {
   const { user, loading } = useUser();
   const pathname = usePathname();
+  const { toast } = useToast();
+
+  const handleShareApp = () => {
+    const url = window.location.origin;
+    navigator.clipboard.writeText(url);
+    toast({
+      title: "Link Imekopiwa!",
+      description: "Tuma link ya WSendy kwa marafiki zako sasa hivi.",
+    });
+  };
 
   const bottomNavItems = [
     { href: '/dashboard', icon: LayoutDashboard, label: 'Feed' },
@@ -41,10 +52,15 @@ export default function DashboardLayout({
            </div>
            
            {/* Desktop Top Nav */}
-           <nav className="hidden md:flex items-center gap-6">
-              <Link href="/dashboard" className={cn("text-xs font-black uppercase tracking-widest transition-all", pathname === '/dashboard' ? "text-primary border-b-2 border-primary pb-1" : "text-slate-400 hover:text-primary")}>Home</Link>
-              <Link href="/live" className={cn("text-xs font-black uppercase tracking-widest transition-all", pathname === '/live' ? "text-primary border-b-2 border-primary pb-1" : "text-slate-400 hover:text-primary")}>Live</Link>
-              <Link href="/donate" className={cn("text-xs font-black uppercase tracking-widest transition-all", pathname === '/donate' ? "text-primary border-b-2 border-primary pb-1" : "text-slate-400 hover:text-primary")}>Donate</Link>
+           <nav className="hidden lg:flex items-center gap-6">
+              <Link href="/dashboard" className={cn("text-[10px] font-black uppercase tracking-widest transition-all", pathname === '/dashboard' ? "text-primary border-b-2 border-primary pb-1" : "text-slate-400 hover:text-primary")}>Home</Link>
+              <Link href="/live" className={cn("text-[10px] font-black uppercase tracking-widest transition-all", pathname === '/live' ? "text-primary border-b-2 border-primary pb-1" : "text-slate-400 hover:text-primary")}>Live</Link>
+              <Link href="/donate" className={cn("text-[10px] font-black uppercase tracking-widest transition-all", pathname === '/donate' ? "text-primary border-b-2 border-primary pb-1" : "text-slate-400 hover:text-primary")}>
+                <div className="flex items-center gap-1"><CreditCard className="h-3 w-3" /> Payments</div>
+              </Link>
+              <button onClick={handleShareApp} className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-primary flex items-center gap-1">
+                <Share2 className="h-3 w-3" /> Share App
+              </button>
            </nav>
 
            <div className="flex items-center gap-2">
@@ -52,7 +68,7 @@ export default function DashboardLayout({
                 <Search className="h-5 w-5" />
              </Button>
              
-             <Button asChild variant="outline" size="sm" className="hidden lg:flex border-primary border-2 text-primary font-black rounded-full h-9 px-5 hover:bg-primary/5">
+             <Button asChild variant="outline" size="sm" className="hidden xl:flex border-primary border-2 text-primary font-black rounded-full h-9 px-5 hover:bg-primary/5">
                 <Link href="/download"><Download className="mr-2 h-4 w-4" /> Download App</Link>
              </Button>
 
