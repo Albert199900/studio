@@ -21,14 +21,7 @@ service cloud.firestore {
       allow create, update: if isOwner(userId);
     }
 
-    // Posts - Kila mtu anaweza kuona Feed (Public Read)
-    match /databases/{database}/documents/posts/{postId} {
-      allow read, get, list: if true;
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && request.auth.uid == resource.data.creatorId;
-    }
-    
-    // Fallback for posts if the path is slightly different
+    // Posts - Kila mtu anaweza kuona Feed (Public Read & List)
     match /posts/{postId} {
       allow read, get, list: if true;
       allow create: if isSignedIn();

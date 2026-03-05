@@ -51,7 +51,7 @@ export default function SearchPage() {
     <div className="flex flex-col gap-8 max-w-4xl mx-auto py-4">
       <div className="flex flex-col gap-4 text-center md:text-left">
         <h1 className="text-4xl font-black italic uppercase tracking-tighter text-primary">AI Search</h1>
-        <p className="text-muted-foreground font-bold">Tafuta vipaji vya WSendy na maarifa ya dunia kwa kutumia AI.</p>
+        <p className="text-muted-foreground font-bold text-sm">Tafuta vipaji vya WSendy na maarifa ya dunia kwa kutumia AI ya Gemini.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="flex gap-2 bg-white p-2 rounded-[2rem] shadow-xl border-4 border-primary/5">
@@ -69,7 +69,7 @@ export default function SearchPage() {
       {isPending && (
         <div className="flex flex-col items-center justify-center py-20 gap-4">
           <Loader2 className="h-12 w-12 animate-spin text-primary" />
-          <p className="font-black text-slate-400 italic animate-pulse">AI inakagua database na mtandao...</p>
+          <p className="font-black text-slate-400 italic animate-pulse">AI inakagua database na mtandao wa dunia...</p>
         </div>
       )}
 
@@ -78,7 +78,7 @@ export default function SearchPage() {
           <Card className="rounded-[2.5rem] border-none shadow-2xl bg-gradient-to-br from-primary/5 to-white overflow-hidden">
             <CardHeader className="p-8 pb-4">
               <CardTitle className="flex items-center gap-2 text-xl font-black italic text-primary">
-                <Sparkles className="h-6 w-6" /> Muhtasari wa AI
+                <Sparkles className="h-6 w-6" /> Muhtasari wa AI (Vipaji & Maarifa)
               </CardTitle>
             </CardHeader>
             <CardContent className="p-8 pt-0">
@@ -104,7 +104,7 @@ export default function SearchPage() {
                       <div className="flex items-center gap-2">
                         <h4 className="font-black text-slate-900 group-hover:text-primary transition-colors">{item.title}</h4>
                         <span className="text-[9px] font-black uppercase tracking-widest bg-slate-100 px-2 py-0.5 rounded-full text-slate-500">
-                          {item.type}
+                          {item.type === 'internal' ? 'NDANI' : 'NJE'}
                         </span>
                       </div>
                       <p className="text-sm text-slate-500 font-medium leading-snug">{item.description}</p>
@@ -129,7 +129,7 @@ export default function SearchPage() {
       {!results && !isPending && !initialQuery && (
         <div className="text-center py-20 opacity-20">
           <Search className="h-24 w-24 mx-auto mb-4" />
-          <p className="font-black italic text-xl">Andika chochote hapo juu kuanza...</p>
+          <p className="font-black italic text-xl">Andika chochote unachotaka kutafuta hapo juu kuanza...</p>
         </div>
       )}
     </div>
