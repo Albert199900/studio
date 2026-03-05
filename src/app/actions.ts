@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview Client-side actions for Firestore mutations.
- * Inatumia Client SDK kuruhusu optimistic updates na offline support.
+ * Inatumia Client SDK kuruhusu optimistic updates na offline support bila kuzuia mfumo wa NextJS.
  */
 
 import { moderateContent } from '@/ai/flows/moderate-content';
@@ -41,6 +41,7 @@ export async function createPostAction(formData: FormData) {
 
     const { firestore } = initializeFirebase();
     
+    // Hatutumii await hapa ili kuruhusu Firestore ihandle background sync
     addDoc(collection(firestore, 'posts'), {
       ...validated.data,
       timestamp: Date.now(),

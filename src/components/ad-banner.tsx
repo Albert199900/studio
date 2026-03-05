@@ -30,7 +30,7 @@ export function AdBanner() {
       <div className="flex flex-col items-center gap-2 w-full">
         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-300">
           <div className="flex items-center gap-1">
-            <Info className="h-3 w-3" />
+            <div className="h-3 w-3 bg-slate-100 rounded-full flex items-center justify-center text-[8px] font-bold text-slate-400">i</div>
             <span>Matangazo ya WSendy</span>
           </div>
         </div>
