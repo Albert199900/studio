@@ -2,41 +2,30 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Kazi za Huduma (Utility functions)
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    // User Profiles - Ruhusu kila mtu kusoma ili kuona wasifu wa wengine
+    // Ruhusu kila mtu kusoma posts na wasifu ili Feed ifanye kazi bila login
     match /user_profiles/{userId} {
       allow read, get, list: if true;
-      allow create: if isSignedIn();
-      allow update: if isOwner(userId);
+      allow create, update: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Posts - Ruhusu kila mtu kusoma na list bila kizuizi ili Feed ifanye kazi
     match /posts/{postId} {
       allow read, get, list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn() && request.auth.uid == resource.data.creatorId;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == resource.data.creatorId;
 
       // Comments sub-collection
       match /comments/{commentId} {
         allow read, get, list: if true;
-        allow create: if isSignedIn();
-        allow delete: if isSignedIn();
+        allow create: if request.auth != null;
+        allow delete: if request.auth != null;
       }
     }
 
-    // Default catch-all rule kwa ajili ya usalama wa ziada
+    // Default catch-all rule kwa ajili ya usalama wa ziada lakini inaruhusu read kote
     match /{document=**} {
-      allow read, get, list: if true;
-      allow write: if isSignedIn();
+      allow read: if true;
+      allow write: if request.auth != null;
     }
   }
 }

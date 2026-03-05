@@ -57,12 +57,13 @@ export default function DashboardPage() {
 
     try {
       if (navigator.share) {
+        // navigator.share inahitaji user gesture na ruhusa za browser
         await navigator.share(shareData);
       } else {
         throw new Error('Native share not supported');
       }
     } catch (err) {
-      // Fallback kwa desktop au browser zisizoshare/zinazozuia ruhusa
+      // Fallback kwa desktop au browser inayozuia ruhusa (kama NotAllowedError)
       try {
         await navigator.clipboard.writeText(shareUrl);
         toast({ 
