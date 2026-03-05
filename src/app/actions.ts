@@ -3,6 +3,7 @@
 /**
  * @fileOverview Client-side actions for Firestore mutations.
  * Inatumia Client SDK kuruhusu optimistic updates na offline support.
+ * Imeondolewa 'revalidatePath' kwa sababu haifanyi kazi kwenye Client Components.
  */
 
 import { moderateContent } from '@/ai/flows/moderate-content';

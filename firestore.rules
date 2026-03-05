@@ -22,7 +22,7 @@ service cloud.firestore {
       allow create, update: if isOwner(userId);
     }
 
-    // Ruhusu kila mtu kuona posts (vipaji) bila kizuizi
+    // Ruhusu kila mtu kuona posts (vipaji) bila kizuizi chochote (read/list)
     match /posts/{postId} {
       allow read, get, list: if true;
       allow create: if isSignedIn();

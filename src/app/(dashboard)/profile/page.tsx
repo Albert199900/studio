@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Settings, Plus, Grid, List, Wallet, Landmark, Loader2, PlayCircle, Heart } from 'lucide-react';
+import { Settings, Plus, Grid, List, Wallet, Landmark, Loader2, PlayCircle, Heart, User as UserIcon } from 'lucide-react';
 import { CreatePostDialog } from '@/components/create-post-dialog';
 import { Post } from '@/lib/types';
 import Link from 'next/link';
@@ -79,8 +79,8 @@ export default function ProfilePage() {
               {displayName}
             </h1>
             <div className="flex gap-2">
-              <Button size="sm" variant="outline" className="rounded-full font-black border-2 h-10 px-6 hover:bg-slate-50">
-                <Settings className="mr-2 h-4 w-4" /> Edit
+              <Button asChild size="sm" variant="outline" className="rounded-full font-black border-2 h-10 px-6 hover:bg-slate-50">
+                <Link href="/settings/payments"><Settings className="mr-2 h-4 w-4" /> Edit</Link>
               </Button>
               <CreatePostDialog />
             </div>
@@ -119,8 +119,8 @@ export default function ProfilePage() {
           <CardContent>
             <div className="text-4xl font-black text-slate-900 leading-none">TSh 0</div>
             <p className="text-[10px] font-bold text-primary mt-2 uppercase tracking-widest">Inaweza kutolewa</p>
-            <Button size="lg" className="mt-6 w-full rounded-2xl font-black h-14 bg-primary/5 text-primary hover:bg-primary/10 border-none" variant="ghost" disabled>
-              <Landmark className="mr-2 h-5 w-5" /> Omba Kutoa
+            <Button asChild size="lg" className="mt-6 w-full rounded-2xl font-black h-14 bg-primary/5 text-primary hover:bg-primary/10 border-none" variant="ghost">
+              <Link href="/settings/payments"><Landmark className="mr-2 h-5 w-5" /> Omba Kutoa</Link>
             </Button>
           </CardContent>
         </Card>
@@ -220,6 +220,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-// Fixed missing import
-import { User as UserIcon } from 'lucide-react';
