@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemoFirebase, useCollection, useFirestore, useUser } from '@/firebase';
@@ -23,7 +22,6 @@ export default function DashboardPage() {
   const [weather, setWeather] = useState<{ temp: string; status: string }>({ temp: '28°C', status: 'Jua Kali' });
   const [activeCommentPost, setActiveCommentPost] = useState<string | null>(null);
 
-  // Simulate weather fetch
   useEffect(() => {
     const timer = setTimeout(() => {
       setWeather({ temp: '29°C', status: 'Mawingu Kidogo' });
@@ -50,26 +48,26 @@ export default function DashboardPage() {
   };
 
   const handleShare = async (post: Post) => {
+    const shareUrl = `${window.location.origin}/dashboard?post=${post.id}`;
     const shareData = {
-      title: 'WSendy Post',
-      text: `${post.creatorName} ameposti kipaji kipya: "${post.description}"`,
-      url: window.location.href,
+      title: 'WSendy - Angalia Kipaji Hiki!',
+      text: `${post.creatorName} amechapisha: "${post.description}"\n\nTazama hapa WSendy:`,
+      url: shareUrl,
     };
 
     try {
       if (navigator.share) {
-        // Tunajaribu kutumia mfumo wa simu
         await navigator.share(shareData);
       } else {
-        throw new Error('Share not supported');
+        throw new Error('Native share not supported');
       }
     } catch (err) {
-      // Ikiwa itafeli au haina ruhusa, tunakopi link badala yake
+      // Fallback kwa desktop au browser zisizoshare
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(shareUrl);
         toast({ 
           title: "Link Imekopiwa!", 
-          description: "Tuma link hii kwa marafiki zako kwenye WhatsApp, Facebook n.k." 
+          description: "Sasa unaweza kuituma kwa marafiki zako kwenye WhatsApp, Facebook, au TikTok." 
         });
       } catch (clipboardErr) {
         toast({ variant: 'destructive', title: "Hitilafu", description: "Imeshindwa kukopi link." });

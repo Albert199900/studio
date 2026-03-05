@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -13,13 +12,13 @@ declare global {
 export function AdBanner() {
   const [adLoaded, setAdLoaded] = useState(false);
   const adInited = useRef<boolean>(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Only run on the client
-    if (typeof window !== 'undefined' && window.adsbygoogle && !adInited.current) {
+    if (typeof window !== 'undefined' && window.adsbygoogle && !adInited.current && containerRef.current) {
       try {
         const timer = setTimeout(() => {
-          // Double check to prevent multiple pushes due to React StrictMode
           if (!adInited.current) {
             (window.adsbygoogle = window.adsbygoogle || []).push({});
             adInited.current = true;
@@ -28,14 +27,14 @@ export function AdBanner() {
         }, 1000); 
         return () => clearTimeout(timer);
       } catch (err) {
-        // Silently ignore AdSense push errors if the element is already filled
+        // Silently ignore
       }
     }
   }, []);
 
   return (
     <Card className="flex items-center justify-center p-4 min-h-[120px] bg-white border-dashed overflow-hidden rounded-[2rem] shadow-sm my-4 border-primary/10">
-      <div className="flex flex-col items-center gap-2 w-full">
+      <div className="flex flex-col items-center gap-2 w-full" ref={containerRef}>
         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-300">
           <div className="flex items-center gap-1">
             <div className="h-3 w-3 bg-slate-100 rounded-full flex items-center justify-center text-[8px] font-bold text-slate-400">i</div>
