@@ -11,22 +11,22 @@ declare global {
 }
 
 export function AdBanner() {
-  const initialized = useRef(false);
+  const adRef = useRef<boolean>(false);
 
   useEffect(() => {
-    // Prevent double-pushing AdSense by checking if already initialized
-    if (typeof window !== 'undefined' && window.adsbygoogle && !initialized.current) {
+    // Tunahakikisha push() inaitwa mara moja tu kwa kila component instance
+    if (typeof window !== 'undefined' && window.adsbygoogle && !adRef.current) {
       try {
         window.adsbygoogle.push({});
-        initialized.current = true;
+        adRef.current = true;
       } catch (err) {
-        // Silently catch errors if they occur
+        // Tunapuuza makosa ya AdSense yanayoweza kutokea wakati wa kurender
       }
     }
   }, []);
 
   return (
-    <Card className="flex items-center justify-center p-4 min-h-[100px] bg-white border-dashed overflow-hidden rounded-[2rem] shadow-sm">
+    <Card className="flex items-center justify-center p-4 min-h-[120px] bg-white border-dashed overflow-hidden rounded-[2rem] shadow-sm my-4">
       <div className="flex flex-col items-center gap-2 w-full">
         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-300">
           <Info className="h-3 w-3" />
@@ -34,12 +34,14 @@ export function AdBanner() {
         </div>
         
         {/* AdSense Ad Unit Placeholder */}
-        <ins className="adsbygoogle"
-             style={{ display: 'block', width: '100%' }}
-             data-ad-client="ca-pub-6573501638833989"
-             data-ad-slot="auto"
-             data-ad-format="auto"
-             data-full-width-responsive="true"></ins>
+        <div className="w-full text-center">
+          <ins className="adsbygoogle"
+               style={{ display: 'block', width: '100%', minHeight: '90px' }}
+               data-ad-client="ca-pub-6573501638833989"
+               data-ad-slot="auto"
+               data-ad-format="auto"
+               data-full-width-responsive="true"></ins>
+        </div>
         
         <p className="text-[9px] text-slate-200 italic">Kabonge G&S Advertising</p>
       </div>

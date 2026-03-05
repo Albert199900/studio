@@ -22,12 +22,11 @@ service cloud.firestore {
       allow create, update: if isOwner(userId);
     }
 
-    // Ruhusu kila mtu kuona posts (vipaji)
-    // List permission is explicitly allowed to fix "Missing or insufficient permissions"
+    // Ruhusu kila mtu kuona posts (vipaji) bila masharti
     match /posts/{postId} {
       allow read, get, list: if true;
       allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && (resource.data.creatorId == request.auth.uid);
+      allow update, delete: if isOwner(resource.data.creatorId);
     }
 
     // Conversations na Messages

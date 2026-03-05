@@ -162,14 +162,14 @@ export default function DashboardLayout({
                           </div>
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="focus:bg-primary/5 rounded-xl cursor-pointer">
+                      <DropdownMenuItem className="focus:bg-primary/5 rounded-xl cursor-pointer" onClick={handleShareApp}>
                         <div className="flex items-center gap-3 py-3">
                           <div className="bg-accent/10 p-2.5 rounded-xl text-accent">
-                            <ShieldCheck className="h-5 w-5" />
+                            <Share2 className="h-5 w-5" />
                           </div>
                           <div className="flex flex-col">
-                            <span className="font-bold text-sm">Msaada</span>
-                            <span className="text-[9px] text-muted-foreground uppercase font-black">Tupigie Simu</span>
+                            <span className="font-bold text-sm">Share Link</span>
+                            <span className="text-[9px] text-muted-foreground uppercase font-black">Tuma App kwa rafiki</span>
                           </div>
                         </div>
                       </DropdownMenuItem>
