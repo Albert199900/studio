@@ -11,16 +11,16 @@ declare global {
 }
 
 export function AdBanner() {
-  const adRef = useRef<boolean>(false);
+  const adInitialized = useRef<boolean>(false);
 
   useEffect(() => {
-    // Tunahakikisha push() inaitwa mara moja tu kwa kila component instance
-    if (typeof window !== 'undefined' && window.adsbygoogle && !adRef.current) {
+    // Tunahakikisha push() inaitwa mara moja tu kwa kila banner instance
+    if (typeof window !== 'undefined' && window.adsbygoogle && !adInitialized.current) {
       try {
         window.adsbygoogle.push({});
-        adRef.current = true;
+        adInitialized.current = true;
       } catch (err) {
-        // Tunapuuza makosa ya AdSense yanayoweza kutokea wakati wa kurender
+        // Tunapuuza makosa ya AdSense yanayoweza kutokea
       }
     }
   }, []);
@@ -33,8 +33,7 @@ export function AdBanner() {
           <span>Matangazo ya WSendy</span>
         </div>
         
-        {/* AdSense Ad Unit Placeholder */}
-        <div className="w-full text-center">
+        <div className="w-full text-center overflow-hidden">
           <ins className="adsbygoogle"
                style={{ display: 'block', width: '100%', minHeight: '90px' }}
                data-ad-client="ca-pub-6573501638833989"

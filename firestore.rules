@@ -3,9 +3,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * WSendy Security Rules
-     * Mfumo uliolenga kuruhusu ufikiaji wa maudhui kwa kila mtu 
-     * huku ukilinda taarifa binafsi.
+     * WSendy Security Rules - Mfumo Fungufu
+     * Ruhusa za kusoma (list/get) posts na profiles ziko wazi kwa kila mtu.
      */
 
     function isSignedIn() {
@@ -16,29 +15,28 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Ruhusu kila mtu kuona wasifu wa watumiaji
+    // User Profiles
     match /user_profiles/{userId} {
-      allow read: if true;
+      allow read, get: if true;
       allow create, update: if isOwner(userId);
     }
 
-    // Ruhusu kila mtu kuona posts (vipaji) bila masharti
+    // Posts - Kila mtu anaweza kuona Feed
     match /posts/{postId} {
       allow read, get, list: if true;
       allow create: if isSignedIn();
       allow update, delete: if isOwner(resource.data.creatorId);
     }
 
-    // Conversations na Messages
+    // Conversations & Messages
     match /conversations/{conversationId} {
       allow read, write: if isSignedIn();
-      
       match /messages/{messageId} {
         allow read, write: if isSignedIn();
       }
     }
-    
-    // Fallback kwa ajili ya usalama wa ziada
+
+    // Default Fallback
     match /{document=**} {
       allow read, write: if isSignedIn();
     }

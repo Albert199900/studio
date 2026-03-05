@@ -3,12 +3,12 @@
 import { useSearchParams } from 'next/navigation';
 import { useState, useEffect, useTransition } from 'react';
 import { handleGlobalSearch } from '@/app/actions';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Loader2, Search, Globe, LayoutDashboard, ArrowRight, Sparkles } from 'lucide-react';
-import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export default function SearchPage() {
   const searchParams = useSearchParams();

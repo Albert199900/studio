@@ -19,9 +19,6 @@ const postSchema = z.object({
   creatorName: z.string(),
 });
 
-/**
- * Kutengeneza post mpya baada ya AI kukagua usalama.
- */
 export async function createPostAction(formData: FormData) {
   const rawData = {
     description: formData.get('description'),
@@ -57,9 +54,6 @@ export async function createPostAction(formData: FormData) {
   }
 }
 
-/**
- * Kusasisha taarifa za malipo (Mobile Money/Bank) za mtumiaji.
- */
 export async function updatePaymentInfoAction(formData: FormData) {
   const rawData = {
     userId: formData.get('userId'),
@@ -96,9 +90,6 @@ export async function updatePaymentInfoAction(formData: FormData) {
   }
 }
 
-/**
- * AI Global Search Action
- */
 export async function handleGlobalSearch(query: string) {
   try {
     const results = await performGlobalSearch({ query });
