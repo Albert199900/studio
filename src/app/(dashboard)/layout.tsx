@@ -84,7 +84,6 @@ export default function DashboardLayout({
                 <h2 className="text-2xl font-black italic uppercase tracking-tighter text-primary leading-none hidden sm:block">WSendy</h2>
               </Link>
               
-              {/* Music Icon kati ya logo/comment na search bar - Increased Size */}
               <Button asChild size="icon" variant="ghost" className={cn(
                 "rounded-full h-12 w-12 text-slate-400 hover:text-primary transition-all",
                 pathname === '/music' && "text-primary bg-primary/5"
