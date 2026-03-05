@@ -23,7 +23,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Ruhusu kila mtu kuona posts (vipaji)
+    // Ruhusu kila mtu kuona posts (vipaji) bila kizuizi chochote cha list au get
     match /posts/{postId} {
       allow read, get, list: if true;
       allow create: if isSignedIn();

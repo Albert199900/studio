@@ -52,6 +52,7 @@ export async function createPostAction(formData: FormData) {
       likesCount: 0,
     });
     
+    // Hatutumii revalidatePath hapa kwani ni Client Component na Firestore ni real-time
     return { success: true };
   } catch (e) {
     console.error('Create Post Error:', e);
