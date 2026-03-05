@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Loader2, Search, Globe, LayoutDashboard, ArrowRight, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/utils'; // Hakikisha cn imeingizwa kuzuia hitilafu
 
 function SearchResults() {
   const searchParams = useSearchParams();

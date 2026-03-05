@@ -18,7 +18,8 @@ import {
   MoreVertical,
   Settings,
   ShieldCheck,
-  Wallet
+  Wallet,
+  Music
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -64,6 +65,7 @@ export default function DashboardLayout({
   const bottomNavItems = [
     { href: '/dashboard', icon: LayoutDashboard, label: 'Feed' },
     { href: '/chat', icon: MessageCircle, label: 'Chat' },
+    { href: '/music', icon: Music, label: 'Music' },
     { href: '/live', icon: Video, label: 'Live' },
     { href: '/profile', icon: User, label: 'Profile' },
   ];
@@ -74,13 +76,23 @@ export default function DashboardLayout({
       <SidebarInset>
         {/* Header - Fixed Top Menu */}
         <header className="flex h-16 items-center border-b px-4 md:px-6 justify-between bg-white/95 backdrop-blur-md sticky top-0 z-50 shadow-sm border-primary/10">
-           <div className="flex items-center gap-4 shrink-0">
+           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
               <Link href="/dashboard" className="flex items-center gap-2">
                 <div className="bg-primary p-1.5 rounded-lg shadow-lg shadow-primary/20">
                   <MessageCircle className="h-5 w-5 text-white" />
                 </div>
                 <h2 className="text-xl font-black italic uppercase tracking-tighter text-primary leading-none hidden sm:block">WSendy</h2>
               </Link>
+              
+              {/* Music Icon kati ya logo/comment na search bar */}
+              <Button asChild size="icon" variant="ghost" className={cn(
+                "rounded-full text-slate-400 hover:text-primary transition-all",
+                pathname === '/music' && "text-primary bg-primary/5"
+              )}>
+                <Link href="/music">
+                  <Music className="h-5 w-5" />
+                </Link>
+              </Button>
            </div>
            
            {/* Desktop/Tablet Search Bar */}

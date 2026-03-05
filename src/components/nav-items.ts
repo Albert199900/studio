@@ -1,4 +1,4 @@
-import { LayoutDashboard, MessageCircle, FileText, Heart, Video, User, Download } from 'lucide-react';
+import { LayoutDashboard, MessageCircle, FileText, Heart, Video, User, Download, Music } from 'lucide-react';
 
 export type NavItem = {
   href: string;
@@ -13,6 +13,12 @@ export const navItems: NavItem[] = [
     label: 'Feed',
     icon: LayoutDashboard,
     tooltip: 'Maudhui ya Feed',
+  },
+  {
+    href: '/music',
+    label: 'Music',
+    icon: Music,
+    tooltip: 'Sikiliza Muziki',
   },
   {
     href: '/chat',
