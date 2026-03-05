@@ -20,16 +20,17 @@ service cloud.firestore {
      * @description Publicly readable profiles. Only owner can edit.
      */
     match /user_profiles/{userId} {
-      allow read: if true;
+      allow read, get: if true;
+      allow list: if true;
       allow create, update, delete: if isOwner(userId);
     }
 
     /**
      * @description Public posts visible to everyone.
-     * Imeboreshwa kuruhusu 'list' kwa kila mtu ili kuondoa hitilafu ya Dashboard.
+     * Imeruhusiwa 'read' na 'list' kwa kila mtu ili kuondoa hitilafu ya Permissions.
      */
     match /posts/{postId} {
-      allow read, list: if true;
+      allow read, get, list: if true;
       allow create: if isSignedIn();
       allow update, delete: if isSignedIn() && (resource.data.creatorId == request.auth.uid);
     }
