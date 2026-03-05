@@ -14,13 +14,13 @@ export function AdBanner() {
   const initialized = useRef(false);
 
   useEffect(() => {
-    // Only push if not already initialized to prevent "All 'ins' elements already have ads" error
+    // Prevent double-pushing AdSense by checking if already initialized
     if (typeof window !== 'undefined' && window.adsbygoogle && !initialized.current) {
       try {
         window.adsbygoogle.push({});
         initialized.current = true;
       } catch (err) {
-        // We ignore initialization errors from AdSense as they are often non-fatal
+        // Silently catch errors if they occur
       }
     }
   }, []);

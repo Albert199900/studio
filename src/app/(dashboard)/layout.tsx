@@ -15,13 +15,12 @@ import {
   Search, 
   Bell, 
   Share2, 
-  CreditCard, 
   MoreVertical,
   Settings,
   ShieldCheck,
   Wallet
 } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { CreatePostDialog } from '@/components/create-post-dialog';
 import { useToast } from '@/hooks/use-toast';
@@ -33,6 +32,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useState } from 'react';
 
 export default function DashboardLayout({
   children,
@@ -42,6 +42,8 @@ export default function DashboardLayout({
   const { user, loading } = useUser();
   const pathname = usePathname();
   const { toast } = useToast();
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleShareApp = () => {
     const url = window.location.origin;
@@ -50,6 +52,13 @@ export default function DashboardLayout({
       title: "Link Imekopiwa!",
       description: "Tuma link ya WSendy kwa marafiki zako sasa hivi.",
     });
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
+    }
   };
 
   const bottomNavItems = [
@@ -65,7 +74,7 @@ export default function DashboardLayout({
       <SidebarInset>
         {/* Header - Fixed Top Menu */}
         <header className="flex h-16 items-center border-b px-4 md:px-6 justify-between bg-white/95 backdrop-blur-md sticky top-0 z-50 shadow-sm border-primary/10">
-           <div className="flex items-center gap-4">
+           <div className="flex items-center gap-4 shrink-0">
               <Link href="/dashboard" className="flex items-center gap-2">
                 <div className="bg-primary p-1.5 rounded-lg shadow-lg shadow-primary/20">
                   <MessageCircle className="h-5 w-5 text-white" />
@@ -74,18 +83,21 @@ export default function DashboardLayout({
               </Link>
            </div>
            
-           {/* Desktop Top Nav */}
-           <nav className="hidden lg:flex items-center gap-6">
-              <Link href="/dashboard" className={cn("text-[10px] font-black uppercase tracking-widest transition-all", pathname === '/dashboard' ? "text-primary border-b-2 border-primary pb-1" : "text-slate-400 hover:text-primary")}>Home</Link>
-              <Link href="/live" className={cn("text-[10px] font-black uppercase tracking-widest transition-all", pathname === '/live' ? "text-primary border-b-2 border-primary pb-1" : "text-slate-400 hover:text-primary")}>Live</Link>
-              <button onClick={handleShareApp} className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-primary flex items-center gap-1">
-                <Share2 className="h-3 w-3" /> Share App
-              </button>
-           </nav>
+           {/* Desktop/Tablet Search Bar */}
+           <form onSubmit={handleSearchSubmit} className="flex-1 max-w-md mx-4 hidden md:flex relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <input 
+                type="text" 
+                placeholder="Tafuta vipaji au habari..." 
+                className="w-full bg-slate-50 border-none rounded-full h-10 pl-10 pr-4 text-sm font-bold focus:ring-2 focus:ring-primary shadow-inner"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+           </form>
 
            <div className="flex items-center gap-2">
-             <Button size="icon" variant="ghost" className="rounded-full text-slate-400 hover:text-primary">
-                <Search className="h-5 w-5" />
+             <Button asChild size="icon" variant="ghost" className="rounded-full text-slate-400 hover:text-primary md:hidden">
+                <Link href="/search"><Search className="h-5 w-5" /></Link>
              </Button>
              
              <Button asChild variant="outline" size="sm" className="hidden xl:flex border-primary border-2 text-primary font-black rounded-full h-9 px-5 hover:bg-primary/5">
@@ -107,7 +119,6 @@ export default function DashboardLayout({
                     <span className="absolute top-2 right-2 h-2 w-2 bg-red-500 rounded-full border-2 border-white"></span>
                   </Button>
 
-                  {/* Dropdown Menu kwa ajili ya Malipo, Waleti na Msaada */}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button size="icon" variant="ghost" className="rounded-full text-slate-400 hover:text-primary">

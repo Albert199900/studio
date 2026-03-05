@@ -16,14 +16,14 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Ruhusu kila mtu kuona wasifu wa watumiaji (lazima kwa ajili ya donations)
+    // Ruhusu kila mtu kuona wasifu wa watumiaji
     match /user_profiles/{userId} {
       allow read: if true;
       allow create, update: if isOwner(userId);
     }
 
-    // Ruhusu kila mtu kuona posts (vipaji) bila kizuizi chochote (read/list)
-    // Hii inatatua kosa la "Missing or insufficient permissions" kwenye Feed
+    // Ruhusu kila mtu kuona posts (vipaji)
+    // List permission is explicitly allowed to fix "Missing or insufficient permissions"
     match /posts/{postId} {
       allow read, get, list: if true;
       allow create: if isSignedIn();

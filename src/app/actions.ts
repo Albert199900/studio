@@ -6,6 +6,7 @@
  */
 
 import { moderateContent } from '@/ai/flows/moderate-content';
+import { performGlobalSearch } from '@/ai/flows/global-search.ts';
 import { z } from 'zod';
 import { initializeFirebase } from '@/firebase';
 import { collection, addDoc, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
@@ -36,7 +37,6 @@ export async function createPostAction(formData: FormData) {
   }
 
   try {
-    // AI Content Moderation - Hii inaita Server Flow
     const moderation = await moderateContent({ text: validated.data.description });
     if (!moderation.isSafe) {
       return { error: `Maudhui yamezuiliwa: ${moderation.reason}` };
@@ -44,7 +44,6 @@ export async function createPostAction(formData: FormData) {
 
     const { firestore } = initializeFirebase();
     
-    // Tunatumia Client SDK hapa. Hatutumii await kuzuia blocking ya UI.
     addDoc(collection(firestore, 'posts'), {
       ...validated.data,
       timestamp: Date.now(),
@@ -54,17 +53,9 @@ export async function createPostAction(formData: FormData) {
     
     return { success: true };
   } catch (e) {
-    console.error('Create Post Error:', e);
     return { error: 'Hitilafu imetokea wakati wa kuchapisha.' };
   }
 }
-
-const paymentInfoSchema = z.object({
-  userId: z.string(),
-  mobileMoneyNumber: z.string().optional(),
-  bankDetails: z.string().optional(),
-  bio: z.string().optional(),
-});
 
 /**
  * Kusasisha taarifa za malipo (Mobile Money/Bank) za mtumiaji.
@@ -77,7 +68,13 @@ export async function updatePaymentInfoAction(formData: FormData) {
     bio: formData.get('bio'),
   };
 
-  const validated = paymentInfoSchema.safeParse(rawData);
+  const validated = z.object({
+    userId: z.string(),
+    mobileMoneyNumber: z.string().optional(),
+    bankDetails: z.string().optional(),
+    bio: z.string().optional(),
+  }).safeParse(rawData);
+
   if (!validated.success) {
     return { error: 'Taarifa haziko sahihi.' };
   }
@@ -95,12 +92,22 @@ export async function updatePaymentInfoAction(formData: FormData) {
 
     return { success: true };
   } catch (e) {
-    console.error('Update Payment Error:', e);
     return { error: 'Imeshindikana kuhifadhi taarifa.' };
   }
 }
 
-/** Mock functions kwa ajili ya AI summary na sentiment */
+/**
+ * AI Global Search Action
+ */
+export async function handleGlobalSearch(query: string) {
+  try {
+    const results = await performGlobalSearch({ query });
+    return { success: true, data: results };
+  } catch (e) {
+    return { error: 'Pampu ya AI imeshindwa kupata majibu.' };
+  }
+}
+
 export async function getCommunicationSummary(formData: FormData) {
   return { summary: "Maudhui ya mazungumzo yameshikiliwa (Mock)." };
 }
