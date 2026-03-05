@@ -27,7 +27,7 @@ service cloud.firestore {
 
     /**
      * @description Public posts visible to everyone.
-     * Imeruhusiwa 'read' na 'list' kwa kila mtu ili kuondoa hitilafu ya Permissions.
+     * Explicitly allowing 'list' for the entire collection to solve the error.
      */
     match /posts/{postId} {
       allow read, get, list: if true;

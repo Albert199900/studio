@@ -5,11 +5,33 @@ import { AppSidebar } from '@/components/app-sidebar';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useUser } from '@/firebase';
-import { MessageCircle, Download, LayoutDashboard, Video, User, Heart, Search, Bell, Share2, CreditCard } from 'lucide-react';
+import { 
+  MessageCircle, 
+  Download, 
+  LayoutDashboard, 
+  Video, 
+  User, 
+  Heart, 
+  Search, 
+  Bell, 
+  Share2, 
+  CreditCard, 
+  MoreVertical,
+  Settings,
+  ShieldCheck
+} from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { CreatePostDialog } from '@/components/create-post-dialog';
 import { useToast } from '@/hooks/use-toast';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export default function DashboardLayout({
   children,
@@ -81,11 +103,58 @@ export default function DashboardLayout({
              )}
              
              {user && (
-               <div className="flex items-center gap-3">
+               <div className="flex items-center gap-1 md:gap-3">
                   <Button size="icon" variant="ghost" className="rounded-full text-slate-400 relative">
                     <Bell className="h-5 w-5" />
                     <span className="absolute top-2 right-2 h-2 w-2 bg-red-500 rounded-full border-2 border-white"></span>
                   </Button>
+
+                  {/* Vidoti vitatu kwa ajili ya Payment Settings na chaguzi nyingine */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button size="icon" variant="ghost" className="rounded-full text-slate-400 hover:text-primary">
+                        <MoreVertical className="h-5 w-5" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56 rounded-2xl shadow-2xl border-primary/10">
+                      <DropdownMenuLabel className="font-black italic uppercase text-[10px] tracking-widest text-primary">Chaguzi Zaidi</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild className="focus:bg-primary/5 rounded-xl cursor-pointer">
+                        <Link href="/donate" className="flex items-center gap-3 py-2">
+                          <div className="bg-primary/10 p-2 rounded-lg text-primary">
+                            <CreditCard className="h-4 w-4" />
+                          </div>
+                          <div className="flex flex-col">
+                            <span className="font-bold text-sm">Payment Settings</span>
+                            <span className="text-[9px] text-muted-foreground uppercase font-black">Malipo na Michango</span>
+                          </div>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="focus:bg-primary/5 rounded-xl cursor-pointer">
+                        <div className="flex items-center gap-3 py-2">
+                          <div className="bg-slate-100 p-2 rounded-lg text-slate-600">
+                            <Settings className="h-4 w-4" />
+                          </div>
+                          <div className="flex flex-col">
+                            <span className="font-bold text-sm">Mipangilio</span>
+                            <span className="text-[9px] text-muted-foreground uppercase font-black">Akaunti yako</span>
+                          </div>
+                        </div>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="focus:bg-primary/5 rounded-xl cursor-pointer">
+                        <div className="flex items-center gap-3 py-2">
+                          <div className="bg-accent/10 p-2 rounded-lg text-accent">
+                            <ShieldCheck className="h-4 w-4" />
+                          </div>
+                          <div className="flex flex-col">
+                            <span className="font-bold text-sm">Msaada</span>
+                            <span className="text-[9px] text-muted-foreground uppercase font-black">Technical Support</span>
+                          </div>
+                        </div>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+
                   <div className="hidden md:block">
                     <CreatePostDialog />
                   </div>
