@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemoFirebase, useCollection, useFirestore, useUser } from '@/firebase';
@@ -10,6 +11,7 @@ import Link from 'next/link';
 import { Post } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { AdBanner } from '@/components/ad-banner';
+import { cn } from '@/lib/utils';
 
 export default function DashboardPage() {
   const db = useFirestore();
@@ -55,11 +57,7 @@ export default function DashboardPage() {
           <Button asChild size="sm" variant="outline" className="rounded-full border-primary border-2 text-primary font-black hidden md:flex shadow-md">
             <Link href="/download"><Download className="h-4 w-4 mr-1" /> APK</Link>
           </Button>
-          {user ? (
-            <Button asChild size="sm" className="rounded-full shadow-xl bg-primary font-black">
-              <Link href="/profile">Weka Post</Link>
-            </Button>
-          ) : (
+          {!user && (
             <Button asChild size="sm" variant="default" className="gap-2 shadow-2xl bg-primary rounded-full px-6 font-black animate-bounce">
               <Link href="/login"><LogIn className="h-4 w-4" /> Ingia</Link>
             </Button>
@@ -69,11 +67,6 @@ export default function DashboardPage() {
 
       {!user && (
         <Card className="bg-gradient-to-br from-primary via-primary/90 to-accent border-none p-10 text-center rounded-[3rem] shadow-2xl mb-6 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 p-6">
-             <Button asChild variant="outline" size="sm" className="rounded-full bg-white/30 backdrop-blur-md border-white/50 text-white font-black hover:bg-white/50">
-                <Link href="/download"><Download className="h-4 w-4 mr-2" /> Pakua APK</Link>
-             </Button>
-          </div>
           <Star className="h-16 w-16 text-yellow-400 mx-auto mb-6 animate-spin-slow" />
           <h2 className="text-3xl font-black text-white mb-3 tracking-tight">Karibu WSendy!</h2>
           <p className="text-sm text-white/90 mb-8 font-bold leading-relaxed max-w-sm mx-auto">
@@ -104,8 +97,15 @@ export default function DashboardPage() {
               </span>
             </div>
           </CardHeader>
-          <CardContent className="p-0 bg-black relative aspect-[4/5]">
-            {post.type === 'image' ? (
+          <CardContent className={cn(
+            "p-0 relative aspect-[4/5] flex items-center justify-center",
+            post.type === 'text' ? (post.backgroundColor || 'bg-primary') : 'bg-black'
+          )}>
+            {post.type === 'text' ? (
+              <div className="p-10 text-center text-3xl font-black text-white italic leading-tight drop-shadow-lg">
+                {post.description}
+              </div>
+            ) : post.type === 'image' ? (
               <img
                 src={post.url}
                 alt={post.description}
@@ -133,10 +133,12 @@ export default function DashboardPage() {
                 <Share2 className="h-8 w-8" />
               </Button>
             </div>
-            <div className="text-base leading-relaxed text-slate-800 font-medium">
-              <span className="font-black mr-2 text-primary">{post.creatorName}</span>
-              {post.description}
-            </div>
+            {post.type !== 'text' && (
+              <div className="text-base leading-relaxed text-slate-800 font-medium">
+                <span className="font-black mr-2 text-primary">{post.creatorName}</span>
+                {post.description}
+              </div>
+            )}
           </CardFooter>
         </Card>
       ))}

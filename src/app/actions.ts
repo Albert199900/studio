@@ -1,8 +1,9 @@
+
 'use client';
 
 /**
  * @fileOverview Client-side actions for Firestore mutations.
- * Inatumia Client SDK kuruhusu optimistic updates na offline support bila kuzuia mfumo wa NextJS.
+ * Inatumia Client SDK kuruhusu optimistic updates na offline support.
  */
 
 import { moderateContent } from '@/ai/flows/moderate-content';
@@ -12,11 +13,12 @@ import { initializeFirebase } from '@/firebase';
 import { collection, addDoc, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 
 const postSchema = z.object({
-  description: z.string().min(5, 'Maelezo ni mafupi mno'),
-  type: z.enum(['image', 'video']),
-  url: z.string(),
+  description: z.string().min(3, 'Maudhui ni mafupi mno'),
+  type: z.enum(['image', 'video', 'text']),
+  url: z.string().optional(),
   creatorId: z.string(),
   creatorName: z.string(),
+  backgroundColor: z.string().optional(),
 });
 
 export async function createPostAction(formData: FormData) {
@@ -26,6 +28,7 @@ export async function createPostAction(formData: FormData) {
     url: formData.get('url'),
     creatorId: formData.get('creatorId'),
     creatorName: formData.get('creatorName'),
+    backgroundColor: formData.get('backgroundColor'),
   };
 
   const validated = postSchema.safeParse(rawData);
@@ -41,16 +44,18 @@ export async function createPostAction(formData: FormData) {
 
     const { firestore } = initializeFirebase();
     
-    // Hatutumii await hapa ili kuruhusu Firestore ihandle background sync
+    // Hatutumii await hapa ili kuruhusu Firestore ihandle background sync kwa kasi zaidi
     addDoc(collection(firestore, 'posts'), {
       ...validated.data,
       timestamp: Date.now(),
       createdAt: serverTimestamp(),
       likesCount: 0,
+      url: validated.data.url || '',
     });
     
     return { success: true };
   } catch (e) {
+    console.error('Create post error:', e);
     return { error: 'Hitilafu imetokea wakati wa kuchapisha.' };
   }
 }
@@ -87,6 +92,7 @@ export async function updatePaymentInfoAction(formData: FormData) {
 
     return { success: true };
   } catch (e) {
+    console.error('Update payment error:', e);
     return { error: 'Imeshindikana kuhifadhi taarifa.' };
   }
 }
@@ -96,6 +102,7 @@ export async function handleGlobalSearch(query: string) {
     const results = await performGlobalSearch({ query });
     return { success: true, data: results };
   } catch (e) {
+    console.error('Search error:', e);
     return { error: 'Pampu ya AI imeshindwa kupata majibu.' };
   }
 }

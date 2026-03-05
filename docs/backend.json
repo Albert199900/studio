@@ -58,7 +58,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Post",
       "type": "object",
-      "description": "Represents a social media post containing an image or video with a description.",
+      "description": "Represents a social media post containing an image, video, or just text (story).",
       "properties": {
         "id": {
           "type": "string",
@@ -74,17 +74,17 @@
         },
         "type": {
           "type": "string",
-          "enum": ["image", "video"],
+          "enum": ["image", "video", "text"],
           "description": "The type of media in the post."
         },
         "url": {
           "type": "string",
           "format": "uri",
-          "description": "The URL to the media file in Firebase Storage."
+          "description": "The URL to the media file in Firebase Storage (optional for text posts)."
         },
         "description": {
           "type": "string",
-          "description": "A text description or caption for the post."
+          "description": "A text description, caption, or the main content for text-only stories."
         },
         "timestamp": {
           "type": "number",
@@ -93,9 +93,13 @@
         "likesCount": {
           "type": "number",
           "description": "Total number of likes received by the post."
+        },
+        "backgroundColor": {
+          "type": "string",
+          "description": "Optional background gradient or color for text stories."
         }
       },
-      "required": ["id", "creatorId", "creatorName", "type", "url", "description", "timestamp", "likesCount"]
+      "required": ["id", "creatorId", "creatorName", "type", "description", "timestamp", "likesCount"]
     }
   },
   "auth": {

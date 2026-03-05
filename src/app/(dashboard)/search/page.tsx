@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useEffect, useTransition, Suspense } from 'react';
 import { handleGlobalSearch } from '@/app/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -10,7 +11,7 @@ import { Loader2, Search, Globe, LayoutDashboard, ArrowRight, Sparkles } from 'l
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
-export default function SearchPage() {
+function SearchResults() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
   const { toast } = useToast();
@@ -133,5 +134,13 @@ export default function SearchPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center h-screen"><Loader2 className="animate-spin h-10 w-10 text-primary" /></div>}>
+      <SearchResults />
+    </Suspense>
   );
 }

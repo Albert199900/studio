@@ -1,10 +1,11 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
      * WSendy Security Rules - Mfumo Fungufu
-     * Ruhusa za kusoma (list/get) posts na profiles ziko wazi kwa kila mtu.
+     * Ruhusa za kusoma (list/get) posts na profiles ziko wazi kwa kila mtu ili Feed ifanye kazi bila kizuizi.
      */
 
     function isSignedIn() {
@@ -15,22 +16,24 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // User Profiles
+    // User Profiles - Publicly readable, only owner can write
     match /user_profiles/{userId} {
       allow read, get: if true;
+      allow list: if true;
       allow create, update: if isOwner(userId);
     }
 
-    // Posts - Kila mtu anaweza kuona Feed (Public Read & List)
+    // Posts - Publicly readable Feed, only signed in users can create, only owners can edit/delete
     match /posts/{postId} {
       allow read, get, list: if true;
       allow create: if isSignedIn();
       allow update, delete: if isSignedIn() && request.auth.uid == resource.data.creatorId;
     }
 
-    // Default Fallback kwa maeneo mengine yanayohitaji login
+    // Default Fallback
     match /{document=**} {
-      allow read, write: if isSignedIn();
+      allow read: if true;
+      allow write: if isSignedIn();
     }
   }
 }

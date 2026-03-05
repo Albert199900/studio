@@ -13,11 +13,12 @@ export type Post = {
   id: string;
   creatorId: string;
   creatorName: string;
-  type: 'image' | 'video';
-  url: string;
+  type: 'image' | 'video' | 'text';
+  url?: string;
   description: string;
   timestamp: number;
   likesCount: number;
+  backgroundColor?: string;
 };
 
 export type Comment = {
