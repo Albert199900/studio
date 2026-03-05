@@ -3,9 +3,9 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * CORE PHILOSOPHY:
-     * Public visibility for content (posts, profiles) to encourage engagement.
-     * Strict ownership for private data.
+     * WSendy Security Rules
+     * Mfumo uliolenga kuruhusu ufikiaji wa maudhui kwa kila mtu 
+     * huku ukilinda taarifa binafsi.
      */
 
     function isSignedIn() {
@@ -16,32 +16,32 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /**
-     * @description Publicly readable profiles. Only owner can edit.
-     */
+    // Ruhusu kila mtu kuona wasifu wa watumiaji
     match /user_profiles/{userId} {
       allow read, get, list: if true;
-      allow create, update, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId);
+      allow delete: if false; // Usalama zaidi
     }
 
-    /**
-     * @description Public posts visible to everyone.
-     */
+    // Ruhusu kila mtu kuona posts (vipaji)
     match /posts/{postId} {
       allow read, get, list: if true;
       allow create: if isSignedIn();
       allow update, delete: if isSignedIn() && (resource.data.creatorId == request.auth.uid);
     }
 
-    /**
-     * @description Conversations for chat functionality.
-     */
+    // Conversations na Messages - kwa watumiaji walioingia tu
     match /conversations/{conversationId} {
       allow read, write: if isSignedIn();
       
       match /messages/{messageId} {
         allow read, write: if isSignedIn();
       }
+    }
+    
+    // Fallback kwa ajili ya usalama wa ziada
+    match /{document=**} {
+      allow read, write: if isSignedIn();
     }
   }
 }

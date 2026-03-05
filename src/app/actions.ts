@@ -1,9 +1,14 @@
 'use client';
 
+/**
+ * @fileOverview Client-side actions for Firestore mutations.
+ * Inatumia Client SDK kuruhusu optimistic updates na offline support.
+ */
+
 import { moderateContent } from '@/ai/flows/moderate-content';
 import { z } from 'zod';
 import { initializeFirebase } from '@/firebase';
-import { collection, addDoc, serverTimestamp, doc, updateDoc } from 'firebase/firestore';
+import { collection, addDoc, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 
 const postSchema = z.object({
   description: z.string().min(5, 'Maelezo ni mafupi mno'),
@@ -13,6 +18,9 @@ const postSchema = z.object({
   creatorName: z.string(),
 });
 
+/**
+ * Kutengeneza post mpya baada ya AI kukagua usalama.
+ */
 export async function createPostAction(formData: FormData) {
   const rawData = {
     description: formData.get('description'),
@@ -28,14 +36,15 @@ export async function createPostAction(formData: FormData) {
   }
 
   try {
-    // AI Moderation
+    // AI Content Moderation
     const moderation = await moderateContent({ text: validated.data.description });
     if (!moderation.isSafe) {
-      return { error: `Maudhui yamezuiliwa na AI: ${moderation.reason}` };
+      return { error: `Maudhui yamezuiliwa: ${moderation.reason}` };
     }
 
     const { firestore } = initializeFirebase();
-    // Hatutumii await hapa ili kuruhusu Firestore optimistic updates (Non-blocking)
+    
+    // Tunatumia Client SDK hapa. Hatutumii await kuzuia blocking.
     addDoc(collection(firestore, 'posts'), {
       ...validated.data,
       timestamp: Date.now(),
@@ -45,7 +54,7 @@ export async function createPostAction(formData: FormData) {
     
     return { success: true };
   } catch (e) {
-    console.error(e);
+    console.error('Create Post Error:', e);
     return { error: 'Hitilafu imetokea wakati wa kuchapisha.' };
   }
 }
@@ -57,6 +66,9 @@ const paymentInfoSchema = z.object({
   bio: z.string().optional(),
 });
 
+/**
+ * Kusasisha taarifa za malipo (Mobile Money/Bank) za mtumiaji.
+ */
 export async function updatePaymentInfoAction(formData: FormData) {
   const rawData = {
     userId: formData.get('userId'),
@@ -74,7 +86,6 @@ export async function updatePaymentInfoAction(formData: FormData) {
     const { firestore } = initializeFirebase();
     const userRef = doc(firestore, 'user_profiles', validated.data.userId);
     
-    // Update operation
     updateDoc(userRef, {
       mobileMoneyNumber: validated.data.mobileMoneyNumber || '',
       bankDetails: validated.data.bankDetails || '',
@@ -84,14 +95,14 @@ export async function updatePaymentInfoAction(formData: FormData) {
 
     return { success: true };
   } catch (e) {
-    console.error(e);
+    console.error('Update Payment Error:', e);
     return { error: 'Imeshindikana kuhifadhi taarifa.' };
   }
 }
 
-// Mock functions for other AI features
+/** Mock functions kwa ajili ya AI summary na sentiment */
 export async function getCommunicationSummary(formData: FormData) {
-  return { summary: "Summary generated successfully (Mock)." };
+  return { summary: "Maudhui ya mazungumzo yameshikiliwa (Mock)." };
 }
 
 export async function getSentimentAnalysis(formData: FormData) {
