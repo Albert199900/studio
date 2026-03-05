@@ -80,19 +80,19 @@ export default function LoginPage() {
   const formatPhoneForFirebase = (phone: string) => {
     let cleaned = phone.trim().replace(/\D/g, '');
     
-    // Kama inaanza na 07 au 06 (10 digits)
+    // Tanzania: 07... or 06...
     if (cleaned.startsWith('0') && cleaned.length >= 10) {
       return `+255${cleaned.substring(1)}`;
     }
     
-    // Kama ina 9 digits (755...)
-    if (cleaned.length === 9) {
-      return `+255${cleaned}`;
-    }
-
-    // Kama ina 255 tayari lakini haina +
+    // Kama tayari imeanza na 255
     if (cleaned.startsWith('255') && cleaned.length >= 12) {
       return `+${cleaned}`;
+    }
+
+    // Default to +255 if only 9 digits provided
+    if (cleaned.length === 9) {
+      return `+255${cleaned}`;
     }
 
     return phone.startsWith('+') ? phone : `+255${cleaned}`;
@@ -107,18 +107,18 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const verifier = setupRecaptcha();
-      if (!verifier) throw new Error('Haikuweza kuanzisha mfumo wa usalama.');
+      if (!verifier) throw new Error('Haikuweza kuanzisha mfumo wa usalama (reCAPTCHA).');
       
       const result = await signInWithPhoneNumber(auth, formattedPhone, verifier);
       setConfirmationResult(result);
       setShowOtp(true);
-      setTimer(40);
+      setTimer(40); // 40 second countdown for SMS
       toast({ title: 'OTP Imetumwa', description: `Namba ya siri imetumwa kwa ${formattedPhone}` });
     } catch (error: any) {
       console.error('Phone Auth Error:', error);
       toast({ 
         variant: 'destructive', 
-        title: 'Hitilafu', 
+        title: 'Hitilafu ya Namba', 
         description: 'Imeshindikana kutuma OTP. Hakikisha namba ni sahihi (mfano: 0755...)' 
       });
     } finally {
@@ -179,7 +179,7 @@ export default function LoginPage() {
       router.push('/dashboard');
     } catch (error: any) {
       console.error('Google Login Error:', error);
-      toast({ variant: 'destructive', title: 'Imeshindikana', description: 'Google login imeshindikana. Tafadhali jaribu tena.' });
+      toast({ variant: 'destructive', title: 'Imeshindikana', description: 'Google login imeshindikana. Hakikisha Authorized Domains zimepangwa.' });
     } finally {
       setLoading(false);
     }
@@ -200,22 +200,22 @@ export default function LoginPage() {
              <div className="p-6 bg-white rounded-[2.5rem] shadow-2xl text-primary">
                <MessageCircle className="h-16 w-16" />
              </div>
-             <div className="flex flex-col">
-                <h2 className="text-7xl font-black tracking-tighter leading-none">WSendy</h2>
-                <span className="text-primary-foreground/90 font-bold tracking-[0.3em] text-xs mt-2 uppercase">Vipaji Tanzania</span>
+             <div className="flex flex-col text-left">
+                <h2 className="text-7xl font-black tracking-tighter leading-none italic">WSendy</h2>
+                <span className="text-primary-foreground/90 font-black tracking-[0.3em] text-[10px] mt-2 uppercase">Kabonge General & Service</span>
              </div>
           </div>
-          <h3 className="text-4xl font-black leading-tight">Onyesha Dunia Kipaji Chako!</h3>
-          <p className="text-xl font-medium opacity-90">App bora ya kijamii inayounganisha vijana wa Tanzania na Afrika.</p>
+          <h3 className="text-5xl font-black leading-tight italic uppercase tracking-tighter">Onyesha Dunia Kipaji Chako!</h3>
+          <p className="text-xl font-bold opacity-90 max-w-md">App bora ya kijamii inayounganisha vijana wa Tanzania na Afrika.</p>
         </div>
       </div>
 
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md">
-          <Card className="shadow-2xl border-none rounded-[3rem] overflow-hidden bg-white">
+          <Card className="shadow-2xl border-none rounded-[3.5rem] overflow-hidden bg-white">
             <CardHeader className="space-y-2 text-center pb-8 pt-12 px-10">
-              <CardTitle className="text-3xl font-bold text-slate-900 leading-tight">Karibu WSendy</CardTitle>
-              <CardDescription className="font-medium italic">Ingia uendelee kufurahia vipaji na kuchat na marafiki.</CardDescription>
+              <CardTitle className="text-3xl font-black text-slate-900 leading-tight italic uppercase">Karibu WSendy</CardTitle>
+              <CardDescription className="font-bold text-slate-500 italic">Ingia uendelee kufurahia vipaji na kuchat na marafiki.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 p-10 pt-0">
               <Button variant="outline" className="w-full font-black border-2 h-14 rounded-2xl gap-3 shadow-sm hover:bg-slate-50 transition-all active:scale-95" onClick={handleGoogleLogin} disabled={loading}>
@@ -223,17 +223,16 @@ export default function LoginPage() {
                 Ingia na Google
               </Button>
 
-              <div className="relative"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-100" /></div><div className="relative flex justify-center text-[10px] uppercase font-black tracking-widest text-slate-400 bg-white px-4">Au kwa simu</div></div>
+              <div className="relative"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-100" /></div><div className="relative flex justify-center text-[10px] uppercase font-black tracking-widest text-slate-400 bg-white px-4 italic">Au kwa simu</div></div>
 
               {!showOtp ? (
                 <form onSubmit={handlePhoneSubmit} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="phoneNumber" className="text-xs font-black text-slate-500 uppercase ml-2 tracking-widest">Namba ya Simu (07... au 06...)</Label>
+                    <Label htmlFor="phoneNumber" className="text-[10px] font-black text-slate-400 uppercase ml-2 tracking-widest italic">Namba ya Simu (07... au 06...)</Label>
                     <div className="relative">
                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-                       <Input id="phoneNumber" type="tel" placeholder="0755 050 494" className="bg-slate-50 border-none h-14 rounded-2xl pl-12 pr-6 font-bold focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                       <Input id="phoneNumber" type="tel" placeholder="0755 050 494" className="bg-slate-50 border-none h-14 rounded-2xl pl-12 pr-6 font-black focus:ring-2 focus:ring-primary shadow-sm" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
                     </div>
-                    <p className="text-[10px] text-slate-400 font-bold ml-2">App itaongeza +255 yenyewe na kuondoa 0.</p>
                   </div>
                   <Button type="submit" className="w-full font-black h-14 rounded-2xl text-lg shadow-xl bg-primary hover:bg-primary/90 transition-all active:scale-95" disabled={loading}>Pata Namba ya Siri (OTP)</Button>
                 </form>
@@ -241,7 +240,7 @@ export default function LoginPage() {
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
                   <div className="space-y-2">
                     <div className="flex justify-between items-center ml-2">
-                       <Label htmlFor="otp" className="text-xs font-black text-slate-500 uppercase tracking-widest">Weka Namba uliyotumiwa (OTP)</Label>
+                       <Label htmlFor="otp" className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic">Weka Namba ya Siri (OTP)</Label>
                        {timer > 0 && (
                          <div className="flex items-center gap-1 text-[11px] font-black text-red-600 animate-pulse bg-red-50 px-3 py-1 rounded-full border border-red-100">
                            <Timer className="h-3.5 w-3.5" /> {timer}s
@@ -254,19 +253,19 @@ export default function LoginPage() {
                   {timer === 0 && (
                     <Button variant="outline" className="w-full text-xs font-black rounded-xl border-dashed h-12" onClick={handlePhoneSubmit} disabled={loading}>Tuma tena OTP</Button>
                   )}
-                  <Button variant="ghost" className="w-full text-xs font-bold text-slate-400" onClick={() => setShowOtp(false)}>Badilisha Namba</Button>
+                  <Button variant="ghost" className="w-full text-[10px] font-black text-slate-400 uppercase tracking-widest" onClick={() => setShowOtp(false)}>Badilisha Namba</Button>
                 </form>
               )}
 
               <div className="text-center text-sm pt-4">
-                <span className="text-slate-500 font-bold">Hujajisajili? </span>
-                <Link href="/register" className="font-black text-primary hover:underline">Jiunge Bure Sasa</Link>
+                <span className="text-slate-500 font-bold italic">Hujajisajili? </span>
+                <Link href="/register" className="font-black text-primary hover:underline uppercase tracking-tighter italic">Jiunge Bure Sasa</Link>
               </div>
             </CardContent>
           </Card>
         </div>
       </div>
-      <Button asChild variant="ghost" className="fixed top-6 left-6 rounded-full font-bold bg-white/50 backdrop-blur-md shadow-sm">
+      <Button asChild variant="ghost" className="fixed top-6 left-6 rounded-full font-black bg-white/50 backdrop-blur-md shadow-sm border border-white/50">
         <Link href="/dashboard"><ArrowLeft className="mr-2 h-4 w-4" /> Rudi kwenye Feed</Link>
       </Button>
     </div>

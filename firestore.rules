@@ -26,7 +26,7 @@ service cloud.firestore {
 
     /**
      * @description Public posts visible to everyone.
-     * Sasa nimefungua kabisa ufikiaji wa kusoma na kuorodhesha (list) ili kuondoa hitilafu.
+     * Imeboreshwa kuruhusu 'list' kwa kila mtu ili kuondoa hitilafu ya Dashboard.
      */
     match /posts/{postId} {
       allow read, list: if true;
