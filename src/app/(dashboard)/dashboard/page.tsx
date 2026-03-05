@@ -58,13 +58,22 @@ export default function DashboardPage() {
 
     try {
       if (navigator.share) {
+        // Tunajaribu kutumia mfumo wa simu
         await navigator.share(shareData);
       } else {
-        await navigator.clipboard.writeText(window.location.href);
-        toast({ title: "Link Imekopiwa!", description: "Tuma link hii kwa marafiki zako kwenye WhatsApp, Facebook n.k." });
+        throw new Error('Share not supported');
       }
     } catch (err) {
-      console.error('Share failed:', err);
+      // Ikiwa itafeli au haina ruhusa, tunakopi link badala yake
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        toast({ 
+          title: "Link Imekopiwa!", 
+          description: "Tuma link hii kwa marafiki zako kwenye WhatsApp, Facebook n.k." 
+        });
+      } catch (clipboardErr) {
+        toast({ variant: 'destructive', title: "Hitilafu", description: "Imeshindwa kukopi link." });
+      }
     }
   };
 

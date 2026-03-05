@@ -19,6 +19,7 @@ export function AdBanner() {
     if (typeof window !== 'undefined' && window.adsbygoogle && !adInited.current) {
       try {
         const timer = setTimeout(() => {
+          // Double check to prevent multiple pushes due to React StrictMode
           if (!adInited.current) {
             (window.adsbygoogle = window.adsbygoogle || []).push({});
             adInited.current = true;

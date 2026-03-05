@@ -11,13 +11,13 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // User Profiles
+    // User Profiles - Ruhusu kila mtu kusoma, mmiliki pekee kuandika
     match /user_profiles/{userId} {
       allow read, get, list: if true;
       allow create, update: if isOwner(userId);
     }
 
-    // Posts
+    // Posts - Ruhusu kila mtu kusoma, walioingia kuandika
     match /posts/{postId} {
       allow read, get, list: if true;
       allow create: if isSignedIn();
@@ -29,12 +29,13 @@ service cloud.firestore {
 
       // Comments sub-collection
       match /comments/{commentId} {
-        allow read, list: if true;
+        allow read, get, list: if true;
         allow create: if isSignedIn();
         allow delete: if isSignedIn() && request.auth.uid == resource.data.userId;
       }
     }
 
+    // Default rule kwa ajili ya usalama wa ziada
     match /{document=**} {
       allow read: if true;
       allow write: if isSignedIn();
