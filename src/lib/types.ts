@@ -18,6 +18,7 @@ export type Post = {
   description: string;
   timestamp: number;
   likesCount: number;
+  commentsCount?: number;
   backgroundColor?: string;
 };
 

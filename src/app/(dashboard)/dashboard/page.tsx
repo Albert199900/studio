@@ -12,10 +12,13 @@ import { Post } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { AdBanner } from '@/components/ad-banner';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
+import { likePostAction } from '@/app/actions';
 
 export default function DashboardPage() {
   const db = useFirestore();
   const { user } = useUser();
+  const { toast } = useToast();
   const [weather, setWeather] = useState<{ temp: string; status: string }>({ temp: '28°C', status: 'Jua Kali' });
 
   // Simulate weather fetch
@@ -32,6 +35,52 @@ export default function DashboardPage() {
   }, [db]);
 
   const { data: posts, isLoading } = useCollection<Post>(postsQuery);
+
+  const handleLike = async (postId: string) => {
+    if (!user) {
+      toast({ title: "Ingia kwanza", description: "Lazima uwe umeingia ili ku-like post." });
+      return;
+    }
+    const result = await likePostAction(postId);
+    if (result.error) {
+      toast({ variant: "destructive", title: "Error", description: result.error });
+    }
+  };
+
+  const handleShare = async (post: Post) => {
+    const shareData = {
+      title: 'WSendy Post',
+      text: post.description,
+      url: window.location.href,
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        toast({ title: "Link Imekopiwa!", description: "Tuma link hii kwa marafiki zako." });
+      }
+    } catch (err) {
+      console.error('Share failed:', err);
+    }
+  };
+
+  const handleDownload = (post: Post) => {
+    if (!post.url) {
+      toast({ title: "Hitilafu", description: "Maudhui haya hayawezi kupakuliwa." });
+      return;
+    }
+    
+    const link = document.createElement('a');
+    link.href = post.url;
+    link.download = `wsendy-content-${post.id}`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast({ title: "Upakuaji Unaanza", description: "Maudhui yanapakuliwa kwenye kifaa chako." });
+  };
 
   if (isLoading) {
     return (
@@ -96,6 +145,11 @@ export default function DashboardPage() {
                 Muundaji • {new Date(post.timestamp).toLocaleDateString()}
               </span>
             </div>
+            {post.type !== 'text' && (
+              <Button onClick={() => handleDownload(post)} variant="ghost" size="icon" className="ml-auto rounded-full text-slate-400 hover:text-primary">
+                <Download className="h-5 w-5" />
+              </Button>
+            )}
           </CardHeader>
           <CardContent className={cn(
             "p-0 relative aspect-[4/5] flex items-center justify-center",
@@ -122,15 +176,21 @@ export default function DashboardPage() {
             )}
           </CardContent>
           <CardFooter className="flex flex-col items-start p-8 gap-5">
-            <div className="flex items-center gap-10 w-full">
-              <Button variant="ghost" size="icon" className="text-slate-600 hover:text-red-500 hover:bg-red-50 transition-all scale-125">
-                <Heart className="h-8 w-8" />
-              </Button>
-              <Button variant="ghost" size="icon" className="text-slate-600 hover:text-primary hover:bg-primary/5 transition-all scale-125">
-                <MessageCircle className="h-8 w-8" />
-              </Button>
-              <Button variant="ghost" size="icon" className="text-slate-600 ml-auto hover:bg-slate-50 scale-125">
-                <Share2 className="h-8 w-8" />
+            <div className="flex items-center gap-6 w-full">
+              <div className="flex items-center gap-2">
+                <Button onClick={() => handleLike(post.id)} variant="ghost" size="icon" className="text-slate-600 hover:text-red-500 hover:bg-red-50 transition-all">
+                  <Heart className={cn("h-7 w-7", post.likesCount > 0 && "fill-red-500 text-red-500")} />
+                </Button>
+                <span className="font-black text-sm">{post.likesCount || 0}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" size="icon" className="text-slate-600 hover:text-primary hover:bg-primary/5 transition-all">
+                  <MessageCircle className="h-7 w-7" />
+                </Button>
+                <span className="font-black text-sm">{post.commentsCount || 0}</span>
+              </div>
+              <Button onClick={() => handleShare(post)} variant="ghost" size="icon" className="text-slate-600 ml-auto hover:bg-slate-50">
+                <Share2 className="h-7 w-7" />
               </Button>
             </div>
             {post.type !== 'text' && (

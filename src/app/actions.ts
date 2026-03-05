@@ -3,14 +3,13 @@
 
 /**
  * @fileOverview Client-side actions for Firestore mutations.
- * Inatumia Client SDK kuruhusu optimistic updates na offline support.
  */
 
 import { moderateContent } from '@/ai/flows/moderate-content';
 import { performGlobalSearch } from '@/ai/flows/global-search.ts';
 import { z } from 'zod';
 import { initializeFirebase } from '@/firebase';
-import { collection, addDoc, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, doc, updateDoc, serverTimestamp, increment } from 'firebase/firestore';
 
 const postSchema = z.object({
   description: z.string().min(3, 'Maudhui ni mafupi mno'),
@@ -44,12 +43,12 @@ export async function createPostAction(formData: FormData) {
 
     const { firestore } = initializeFirebase();
     
-    // Hatutumii await hapa ili kuruhusu Firestore ihandle background sync kwa kasi zaidi
     addDoc(collection(firestore, 'posts'), {
       ...validated.data,
       timestamp: Date.now(),
       createdAt: serverTimestamp(),
       likesCount: 0,
+      commentsCount: 0,
       url: validated.data.url || '',
     });
     
@@ -94,6 +93,19 @@ export async function updatePaymentInfoAction(formData: FormData) {
   } catch (e) {
     console.error('Update payment error:', e);
     return { error: 'Imeshindikana kuhifadhi taarifa.' };
+  }
+}
+
+export async function likePostAction(postId: string) {
+  try {
+    const { firestore } = initializeFirebase();
+    const postRef = doc(firestore, 'posts', postId);
+    updateDoc(postRef, {
+      likesCount: increment(1)
+    });
+    return { success: true };
+  } catch (e) {
+    return { error: 'Imeshindikana ku-like.' };
   }
 }
 

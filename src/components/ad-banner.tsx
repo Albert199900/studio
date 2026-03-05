@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -11,20 +12,22 @@ declare global {
 
 export function AdBanner() {
   const [adLoaded, setAdLoaded] = useState(false);
-  const adRef = useRef<boolean>(false);
+  const adInited = useRef<boolean>(false);
 
   useEffect(() => {
-    // Tunahakikisha push() inaitwa mara moja tu kwa kila banner instance kwenye client side
-    if (typeof window !== 'undefined' && window.adsbygoogle && !adRef.current) {
+    // Only run on the client
+    if (typeof window !== 'undefined' && window.adsbygoogle && !adInited.current) {
       try {
         const timer = setTimeout(() => {
-          (window.adsbygoogle = window.adsbygoogle || []).push({});
-          adRef.current = true;
-          setAdLoaded(true);
-        }, 500); // Kidogo delay kuhakikisha DOM iko tayari
+          if (!adInited.current) {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+            adInited.current = true;
+            setAdLoaded(true);
+          }
+        }, 1000); 
         return () => clearTimeout(timer);
       } catch (err) {
-        // Tunapuuza makosa ya AdSense yanayoweza kutokea kuzuia app kufeli
+        // Silently ignore AdSense push errors if the element is already filled
       }
     }
   }, []);
