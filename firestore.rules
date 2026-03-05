@@ -5,7 +5,7 @@ service cloud.firestore {
     /**
      * CORE PHILOSOPHY:
      * Public visibility for content (posts, profiles) to encourage engagement.
-     * Strict ownership for private data (messages, reports).
+     * Strict ownership for private data.
      */
 
     function isSignedIn() {
@@ -20,14 +20,12 @@ service cloud.firestore {
      * @description Publicly readable profiles. Only owner can edit.
      */
     match /user_profiles/{userId} {
-      allow read, get: if true;
-      allow list: if true;
+      allow read, get, list: if true;
       allow create, update, delete: if isOwner(userId);
     }
 
     /**
      * @description Public posts visible to everyone.
-     * Explicitly allowing 'list' for the entire collection to solve the error.
      */
     match /posts/{postId} {
       allow read, get, list: if true;
@@ -36,16 +34,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Private conversations restricted to participants.
+     * @description Conversations for chat functionality.
      */
     match /conversations/{conversationId} {
       allow read, write: if isSignedIn();
       
       match /messages/{messageId} {
-        allow read, write: if isSignedIn();
-      }
-      
-      match /reports/{reportId} {
         allow read, write: if isSignedIn();
       }
     }

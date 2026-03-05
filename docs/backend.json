@@ -5,7 +5,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Represents a user's public profile information within the W Sendy application. Authentication details are managed externally.",
+      "description": "Represents a user's public profile information including payment details for receiving donations.",
       "properties": {
         "id": {
           "type": "string",
@@ -13,17 +13,29 @@
         },
         "email": {
           "type": "string",
-          "description": "The user's email address, used for identification. Not for authentication.",
+          "description": "The user's email address.",
           "format": "email"
         },
         "displayName": {
           "type": "string",
-          "description": "The user's preferred name to be displayed in the application."
+          "description": "The user's preferred name."
         },
         "profilePictureUrl": {
           "type": "string",
-          "description": "URL to the user's profile picture, stored in Firebase Storage.",
+          "description": "URL to the user's profile picture.",
           "format": "uri"
+        },
+        "bio": {
+          "type": "string",
+          "description": "Short biography of the user."
+        },
+        "mobileMoneyNumber": {
+          "type": "string",
+          "description": "Tanzanian mobile money number for receiving payments (e.g., 0755...)."
+        },
+        "bankDetails": {
+          "type": "string",
+          "description": "Bank account details for receiving payments (Bank Name and Account Number)."
         },
         "createdAt": {
           "type": "string",
@@ -32,13 +44,12 @@
         },
         "updatedAt": {
           "type": "string",
-          "description": "Timestamp of the last update to the user's profile.",
+          "description": "Timestamp of the last update.",
           "format": "date-time"
         }
       },
       "required": [
         "id",
-        "email",
         "displayName",
         "createdAt"
       ]
@@ -85,144 +96,6 @@
         }
       },
       "required": ["id", "creatorId", "creatorName", "type", "url", "description", "timestamp", "likesCount"]
-    },
-    "ChatConversation": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "ChatConversation",
-      "type": "object",
-      "description": "Represents a unique private chat conversation between two users.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the ChatConversation entity. This could be a combination of sorted user IDs (e.g., 'userAId_userBId')."
-        },
-        "userOneId": {
-          "type": "string",
-          "description": "Reference to the first user participating in the conversation. (Relationship: UserProfile 1:N ChatConversation)"
-        },
-        "userTwoId": {
-          "type": "string",
-          "description": "Reference to the second user participating in the conversation. (Relationship: UserProfile 1:N ChatConversation)"
-        },
-        "lastMessageText": {
-          "type": "string",
-          "description": "A snippet of the last message sent in this conversation, for display purposes."
-        },
-        "lastMessageSenderId": {
-          "type": "string",
-          "description": "Reference to the UserProfile ID of the sender of the last message in this conversation. (Relationship: UserProfile 1:N ChatConversation)"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the last message was sent or received in this conversation.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "userOneId",
-        "userTwoId",
-        "updatedAt"
-      ]
-    },
-    "Message": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Message",
-      "type": "object",
-      "description": "Represents a single message sent within a chat conversation. Supports text and file attachments.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Message entity (e.g., Firebase push key)."
-        },
-        "conversationId": {
-          "type": "string",
-          "description": "Reference to the ChatConversation this message belongs to. (Relationship: ChatConversation 1:N Message)"
-        },
-        "senderId": {
-          "type": "string",
-          "description": "Reference to the UserProfile ID of the sender of this message. (Relationship: UserProfile 1:N Message)"
-        },
-        "receiverId": {
-          "type": "string",
-          "description": "Reference to the UserProfile ID of the primary recipient of this message. (Relationship: UserProfile 1:N Message)"
-        },
-        "text": {
-          "type": "string",
-          "description": "The actual text content of the message."
-        },
-        "fileUrl": {
-          "type": "string",
-          "description": "URL to an attached video or file, stored in Firebase Storage. Null if no file attached.",
-          "format": "uri"
-        },
-        "fileType": {
-          "type": "string",
-          "description": "The type of the attached file (e.g., 'image', 'video', 'document'). Null if no file attached."
-        },
-        "fileName": {
-          "type": "string",
-          "description": "The original name of the attached file. Null if no file attached."
-        },
-        "timestamp": {
-          "type": "string",
-          "description": "Timestamp when the message was sent.",
-          "format": "date-time"
-        },
-        "isRead": {
-          "type": "boolean",
-          "description": "Indicates whether the message has been read by the receiver."
-        }
-      },
-      "required": [
-        "id",
-        "conversationId",
-        "senderId",
-        "receiverId",
-        "timestamp",
-        "isRead"
-      ]
-    },
-    "Report": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Report",
-      "type": "object",
-      "description": "Represents an AI-generated summary or analytical report of user communications.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Report entity."
-        },
-        "generatedByUserId": {
-          "type": "string",
-          "description": "Reference to the UserProfile ID of the user who initiated the report generation. (Relationship: UserProfile 1:N Report)"
-        },
-        "conversationId": {
-          "type": "string",
-          "description": "Reference to the ChatConversation this report pertains to. (Relationship: ChatConversation 1:N Report)"
-        },
-        "reportType": {
-          "type": "string",
-          "description": "The type of report generated (e.g., 'Summary', 'Sentiment Analysis', 'Key Phrases')."
-        },
-        "content": {
-          "type": "string",
-          "description": "The actual text content of the AI-generated report."
-        },
-        "generatedAt": {
-          "type": "string",
-          "description": "Timestamp when the report was generated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "generatedByUserId",
-        "conversationId",
-        "reportType",
-        "content",
-        "generatedAt"
-      ]
     }
   },
   "auth": {
@@ -230,7 +103,6 @@
       "password",
       "anonymous",
       "google.com",
-      "facebook.com",
       "phone"
     ]
   },
@@ -243,11 +115,11 @@
           "schema": {
             "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Stores individual user profile data. Each document's ID is the user's Firebase Auth UID. Access is typically public read, owner write.",
+          "description": "Stores individual user profile data including payment information.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier of the user, matching their Firebase Authentication UID."
+              "description": "The unique identifier of the user."
             }
           ]
         }
@@ -259,7 +131,7 @@
           "schema": {
             "$ref": "#/backend/entities/Post"
           },
-          "description": "Stores public social media posts. Readable by everyone, writable only by the creator.",
+          "description": "Stores public social media posts.",
           "params": [
             {
               "name": "postId",
@@ -267,64 +139,7 @@
             }
           ]
         }
-      },
-      {
-        "path": "/conversations/{conversationId}",
-        "definition": {
-          "entityName": "ChatConversation",
-          "schema": {
-            "$ref": "#/backend/entities/ChatConversation"
-          },
-          "description": "Represents a unique private chat conversation between two users.",
-          "params": [
-            {
-              "name": "conversationId",
-              "description": "The unique identifier for the chat conversation, derived from the sorted UIDs of the two participants."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/conversations/{conversationId}/messages/{messageId}",
-        "definition": {
-          "entityName": "Message",
-          "schema": {
-            "$ref": "#/backend/entities/Message"
-          },
-          "description": "Stores individual messages within a specific chat conversation.",
-          "params": [
-            {
-              "name": "conversationId",
-              "description": "The unique identifier of the parent chat conversation."
-            },
-            {
-              "name": "messageId",
-              "description": "The unique identifier for the message."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/conversations/{conversationId}/reports/{reportId}",
-        "definition": {
-          "entityName": "Report",
-          "schema": {
-            "$ref": "#/backend/entities/Report"
-          },
-          "description": "Stores AI-generated reports pertaining to a specific chat conversation.",
-          "params": [
-            {
-              "name": "conversationId",
-              "description": "The unique identifier of the parent chat conversation."
-            },
-            {
-              "name": "reportId",
-              "description": "The unique identifier for the AI-generated report."
-            }
-          ]
-        }
       }
-    ],
-    "reasoning": "The data structure is expanded to include a public 'posts' collection, which aligns with the user's requirement for guest users to view content before logging in. Authorization for private messages and reports remains restricted to conversation participants using denormalized IDs for performance and independence."
+    ]
   }
 }

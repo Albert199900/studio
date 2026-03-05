@@ -1,3 +1,4 @@
+
 'use client';
 
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
@@ -18,7 +19,8 @@ import {
   CreditCard, 
   MoreVertical,
   Settings,
-  ShieldCheck
+  ShieldCheck,
+  Wallet
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -109,7 +111,7 @@ export default function DashboardLayout({
                     <span className="absolute top-2 right-2 h-2 w-2 bg-red-500 rounded-full border-2 border-white"></span>
                   </Button>
 
-                  {/* Vidoti vitatu kwa ajili ya Payment Settings na chaguzi nyingine */}
+                  {/* Vidoti vitatu kwa ajili ya Payment Settings na Waleti */}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button size="icon" variant="ghost" className="rounded-full text-slate-400 hover:text-primary">
@@ -120,26 +122,26 @@ export default function DashboardLayout({
                       <DropdownMenuLabel className="font-black italic uppercase text-[10px] tracking-widest text-primary">Chaguzi Zaidi</DropdownMenuLabel>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem asChild className="focus:bg-primary/5 rounded-xl cursor-pointer">
-                        <Link href="/donate" className="flex items-center gap-3 py-2">
+                        <Link href="/settings/payments" className="flex items-center gap-3 py-2">
                           <div className="bg-primary/10 p-2 rounded-lg text-primary">
-                            <CreditCard className="h-4 w-4" />
+                            <Wallet className="h-4 w-4" />
                           </div>
                           <div className="flex flex-col">
-                            <span className="font-bold text-sm">Payment Settings</span>
-                            <span className="text-[9px] text-muted-foreground uppercase font-black">Malipo na Michango</span>
+                            <span className="font-bold text-sm">Waleti Yangu</span>
+                            <span className="text-[9px] text-muted-foreground uppercase font-black">Mobile Money & Bank</span>
                           </div>
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="focus:bg-primary/5 rounded-xl cursor-pointer">
-                        <div className="flex items-center gap-3 py-2">
+                      <DropdownMenuItem asChild className="focus:bg-primary/5 rounded-xl cursor-pointer">
+                        <Link href="/settings/payments" className="flex items-center gap-3 py-2">
                           <div className="bg-slate-100 p-2 rounded-lg text-slate-600">
                             <Settings className="h-4 w-4" />
                           </div>
                           <div className="flex flex-col">
-                            <span className="font-bold text-sm">Mipangilio</span>
-                            <span className="text-[9px] text-muted-foreground uppercase font-black">Akaunti yako</span>
+                            <span className="font-bold text-sm">Payment Settings</span>
+                            <span className="text-[9px] text-muted-foreground uppercase font-black">Hariri taarifa zako</span>
                           </div>
-                        </div>
+                        </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem className="focus:bg-primary/5 rounded-xl cursor-pointer">
                         <div className="flex items-center gap-3 py-2">
