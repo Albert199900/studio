@@ -29,8 +29,10 @@ export function AdBanner() {
     <Card className="flex items-center justify-center p-4 min-h-[120px] bg-white border-dashed overflow-hidden rounded-[2rem] shadow-sm my-4">
       <div className="flex flex-col items-center gap-2 w-full">
         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-300">
-          <Info className="h-3 w-3" />
-          <span>Matangazo ya WSendy</span>
+          <div className="flex items-center gap-1">
+            <Info className="h-3 w-3" />
+            <span>Matangazo ya WSendy</span>
+          </div>
         </div>
         
         <div className="w-full text-center overflow-hidden">
