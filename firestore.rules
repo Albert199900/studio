@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Public read for posts and profiles
+    // Public read and list for posts and profiles to ensure Feed works for everyone
     match /user_profiles/{userId} {
       allow read: if true;
       allow write: if request.auth != null && request.auth.uid == userId;
@@ -24,7 +24,7 @@ service cloud.firestore {
       allow write: if request.auth != null;
     }
 
-    // Default rule for other collections
+    // Default rule for other collections to allow general access during development
     match /{document=**} {
       allow read, list: if true;
       allow write: if request.auth != null;

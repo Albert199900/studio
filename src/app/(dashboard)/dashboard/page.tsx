@@ -5,7 +5,7 @@ import { collection, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Heart, MessageCircle, Share2, Loader2, LogIn, PlayCircle, Star, Download, CloudSun, UserPlus } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Loader2, LogIn, Download, CloudSun, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { Post } from '@/lib/types';
 import { useEffect, useState, useTransition } from 'react';
@@ -101,18 +101,13 @@ export default function DashboardPage() {
     toast({ title: "Inapakua...", description: "Tunatayarisha faili yako..." });
     
     try {
-      // Direct fetch attempt for blob download
-      const response = await fetch(post.url, { mode: 'no-cors' });
-      
-      // Since no-cors gives opaque response, we fallback to opening in new tab
-      // if we can't get a proper blob.
+      // Direct opening as a fallback for CORS restrictions on fetch
       window.open(post.url, '_blank');
       toast({ 
         title: "Pakua Imekamilika", 
         description: "Bofya picha/video na uchague 'Save' pindi inapoonekana kwenye tab mpya." 
       });
     } catch (error) {
-      // Fallback for CORS: open in new tab
       window.open(post.url, '_blank');
       toast({ 
         title: "Pakua kwa Mkono", 
@@ -133,7 +128,7 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-6 max-w-2xl mx-auto pb-20">
       <div className="flex items-center justify-between px-2 pt-4">
         <div className="flex flex-col">
-           <h1 className="text-4xl font-black text-primary tracking-tighter italic uppercase text-shadow">WSendy Feed</h1>
+           <h1 className="text-4xl font-black text-primary tracking-tighter italic uppercase">WSendy Feed</h1>
            <div className="flex items-center gap-2 text-[10px] text-slate-500 uppercase font-bold tracking-widest">
              <span>Kabonge G&S</span>
              <span className="text-accent flex items-center gap-1 bg-accent/5 px-2 py-0.5 rounded-full">
