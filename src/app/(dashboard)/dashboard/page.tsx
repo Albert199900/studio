@@ -98,20 +98,26 @@ export default function DashboardPage() {
       return;
     }
     
-    toast({ title: "Inapakua...", description: "Tunatayarisha faili yako..." });
+    toast({ title: "Inapakua...", description: "Tunafungua faili kwa ajili ya kuhifadhi..." });
     
-    // Fallback if fetch fails due to CORS
+    // Safest way to handle downloads across domains (avoids CORS "Failed to fetch")
     try {
-      window.open(post.url, '_blank');
-      toast({ 
-        title: "Pakua Imeanzishwa", 
-        description: "Bofya picha au video na uchague 'Save' pindi inapoonekana kwenye tab mpya." 
-      });
+      // We open in a new tab so the user can "Save As" easily
+      const newWindow = window.open(post.url, '_blank');
+      if (newWindow) {
+        toast({ 
+          title: "Pakua Imeanzishwa", 
+          description: "Bofya picha au video na uchague 'Save' pindi inapoonekana kwenye tab mpya." 
+        });
+      } else {
+        // If popup blocked
+        window.location.href = post.url;
+      }
     } catch (error) {
-      window.open(post.url, '_blank');
+      window.location.href = post.url;
       toast({ 
         title: "Pakua kwa Mkono", 
-        description: "Bofya picha/video na uchague 'Save' pindi inapoonekana kwenye tab mpya." 
+        description: "Bofya picha/video na uchague 'Save' pindi inapoonekana." 
       });
     }
   };

@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Kuruhusu kila mtu kusoma wasifu na posts ili Feed ifanye kazi kwa ufasaha
+    // Kuruhusu kila mtu kusoma wasifu na posts ili Feed ifanye kazi kwa kila mtu
     match /user_profiles/{userId} {
       allow read, list: if true;
       allow write: if request.auth != null && request.auth.uid == userId;
