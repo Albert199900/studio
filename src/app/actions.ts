@@ -1,8 +1,7 @@
-
 'use client';
 
 /**
- * @fileOverview Client-side actions for Firestore mutations.
+ * @fileOverview Client-side actions for Firestore and Storage mutations.
  */
 
 import { moderateContent } from '@/ai/flows/moderate-content';
@@ -16,27 +15,22 @@ import {
   updateDoc, 
   serverTimestamp, 
   increment, 
-  query, 
-  where, 
-  getDocs, 
-  deleteDoc, 
   setDoc 
 } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 const postSchema = z.object({
   description: z.string().min(3, 'Maudhui ni mafupi mno'),
   type: z.enum(['image', 'video', 'text']),
-  url: z.string().optional(),
   creatorId: z.string(),
   creatorName: z.string(),
   backgroundColor: z.string().optional(),
 });
 
-export async function createPostAction(formData: FormData) {
+export async function createPostAction(formData: FormData, file?: File | null) {
   const rawData = {
     description: formData.get('description'),
     type: formData.get('type'),
-    url: formData.get('url'),
     creatorId: formData.get('creatorId'),
     creatorName: formData.get('creatorName'),
     backgroundColor: formData.get('backgroundColor'),
@@ -53,15 +47,23 @@ export async function createPostAction(formData: FormData) {
       return { error: `Maudhui yamezuiliwa: ${moderation.reason}` };
     }
 
-    const { firestore } = initializeFirebase();
-    
-    addDoc(collection(firestore, 'posts'), {
+    const { firestore, storage } = initializeFirebase();
+    let finalUrl = '';
+
+    if (validated.data.type !== 'text' && file) {
+      const storagePath = `posts/${validated.data.creatorId}_${Date.now()}_${file.name}`;
+      const storageRef = ref(storage, storagePath);
+      const uploadResult = await uploadBytes(storageRef, file);
+      finalUrl = await getDownloadURL(uploadResult.ref);
+    }
+
+    await addDoc(collection(firestore, 'posts'), {
       ...validated.data,
       timestamp: Date.now(),
       createdAt: serverTimestamp(),
       likesCount: 0,
       commentsCount: 0,
-      url: validated.data.url || '',
+      url: finalUrl,
     });
     
     return { success: true };
@@ -94,7 +96,7 @@ export async function updatePaymentInfoAction(formData: FormData) {
     const { firestore } = initializeFirebase();
     const userRef = doc(firestore, 'user_profiles', validated.data.userId);
     
-    updateDoc(userRef, {
+    await updateDoc(userRef, {
       mobileMoneyNumber: validated.data.mobileMoneyNumber || '',
       bankDetails: validated.data.bankDetails || '',
       bio: validated.data.bio || '',
@@ -112,7 +114,7 @@ export async function likePostAction(postId: string) {
   try {
     const { firestore } = initializeFirebase();
     const postRef = doc(firestore, 'posts', postId);
-    updateDoc(postRef, {
+    await updateDoc(postRef, {
       likesCount: increment(1)
     });
     return { success: true };
@@ -132,7 +134,7 @@ export async function addCommentAction(postId: string, userId: string, userName:
     const postRef = doc(firestore, 'posts', postId);
     const commentsRef = collection(postRef, 'comments');
 
-    addDoc(commentsRef, {
+    await addDoc(commentsRef, {
       userId,
       userName,
       userAvatar: userAvatar || '',
@@ -140,7 +142,7 @@ export async function addCommentAction(postId: string, userId: string, userName:
       timestamp: Date.now()
     });
 
-    updateDoc(postRef, {
+    await updateDoc(postRef, {
       commentsCount: increment(1)
     });
 
@@ -165,36 +167,16 @@ export async function followUserAction(followerId: string, followedId: string) {
       timestamp: Date.now()
     });
 
-    // Update counts
-    updateDoc(doc(firestore, 'user_profiles', followerId), {
+    await updateDoc(doc(firestore, 'user_profiles', followerId), {
       followingCount: increment(1)
     });
-    updateDoc(doc(firestore, 'user_profiles', followedId), {
+    await updateDoc(doc(firestore, 'user_profiles', followedId), {
       followersCount: increment(1)
     });
 
     return { success: true };
   } catch (e) {
     return { error: 'Imeshindikana kufuata.' };
-  }
-}
-
-export async function unfollowUserAction(followerId: string, followedId: string) {
-  try {
-    const { firestore } = initializeFirebase();
-    const followId = `${followerId}_${followedId}`;
-    await deleteDoc(doc(firestore, 'follows', followId));
-
-    updateDoc(doc(firestore, 'user_profiles', followerId), {
-      followingCount: increment(-1)
-    });
-    updateDoc(doc(firestore, 'user_profiles', followedId), {
-      followersCount: increment(-1)
-    });
-
-    return { success: true };
-  } catch (e) {
-    return { error: 'Imeshindikana kuacha kufuata.' };
   }
 }
 
@@ -206,12 +188,4 @@ export async function handleGlobalSearch(query: string) {
     console.error('Search error:', e);
     return { error: 'Pampu ya AI imeshindwa kupata majibu.' };
   }
-}
-
-export async function getCommunicationSummary(formData: FormData) {
-  return { summary: "Maudhui ya mazungumzo yameshikiliwa (Mock)." };
-}
-
-export async function getSentimentAnalysis(formData: FormData) {
-  return { sentiment: "Positive", score: 0.8, error: null };
 }
