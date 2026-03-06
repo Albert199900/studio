@@ -66,12 +66,13 @@ export function CreatePostDialog() {
 
   const togglePlay = () => {
     if (videoRef.current) {
-      if (isPlaying) {
-        videoRef.current.pause();
-      } else {
+      if (videoRef.current.paused) {
         videoRef.current.play();
+        setIsPlaying(true);
+      } else {
+        videoRef.current.pause();
+        setIsPlaying(false);
       }
-      setIsPlaying(!isPlaying);
     }
   };
 
@@ -122,13 +123,13 @@ export function CreatePostDialog() {
           <Plus className="mr-2 h-4 w-4" /> Weka Maudhui
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-0 overflow-hidden border-none shadow-2xl">
+      <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-0 overflow-hidden border-none shadow-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader className="p-8 pb-4 bg-primary/5">
           <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter">
             {step === 'type-select' ? 'Chagua Aina' : step === 'edit' ? 'Tengeneza Post' : 'Hakiki Kipaji'}
           </DialogTitle>
           <DialogDescription className="font-bold text-slate-500">
-            {step === 'type-select' ? 'Je, unataka kuposti nini leo?' : step === 'edit' ? 'Jaza maelezo ya post yako hapa.' : 'Hivi ndivyo kila mtu atakuona.'}
+            {step === 'type-select' ? 'Je, unataka kuposti nini leo?' : step === 'edit' ? 'Jaza maelezo ya post yako hapa.' : 'Hakiki video yako hapa kabla ya kuituma.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -250,6 +251,8 @@ export function CreatePostDialog() {
                     ref={videoRef}
                     src={postData.url} 
                     className="w-full h-full object-contain" 
+                    playsInline
+                    muted={false}
                     onPlay={() => setIsPlaying(true)}
                     onPause={() => setIsPlaying(false)}
                   />

@@ -99,12 +99,12 @@ export default function RegisterPage() {
         followingCount: 0,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-      });
+      }, { merge: true });
 
       toast({ title: 'Hongera!', description: 'Wasifu wako umetengenezwa.' });
       router.push('/dashboard');
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Mchakato umeshindikana.' });
+      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Mchakato umeshindikana. Labda email inatumiwa.' });
     } finally {
       setLoading(false);
     }
@@ -128,7 +128,7 @@ export default function RegisterPage() {
       setTimer(40);
       toast({ title: 'OTP Imetumwa', description: `Imeenda kwa ${formattedPhone}` });
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Kagua namba yako.' });
+      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Kagua namba yako (mfano: 0755...)' });
     } finally {
       setLoading(false);
     }
@@ -152,7 +152,7 @@ export default function RegisterPage() {
           followingCount: 0,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-        });
+        }, { merge: true });
       }
 
       router.push('/dashboard');
@@ -169,45 +169,64 @@ export default function RegisterPage() {
       <Card className="max-w-md w-full shadow-2xl border-none rounded-[2.5rem] bg-white">
         <CardHeader className="text-center pb-6 pt-10">
           <div className="flex justify-center mb-4"><MessageCircle className="h-12 w-12 text-primary" /></div>
-          <h1 className="text-4xl font-black text-primary italic">WSendy</h1>
+          <h1 className="text-4xl font-black text-primary italic uppercase tracking-tighter">WSendy</h1>
           <CardTitle className="text-xl font-bold mt-2">Jisajili Sasa</CardTitle>
+          <CardDescription className="font-bold text-slate-500">Jiunge na jamii ya vipaji Tanzania.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <Tabs defaultValue="phone" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-6 bg-slate-100 rounded-xl">
-              <TabsTrigger value="phone" className="font-bold">Simu</TabsTrigger>
-              <TabsTrigger value="email" className="font-bold">Email</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 mb-6 bg-slate-100 rounded-xl p-1">
+              <TabsTrigger value="phone" className="font-black">SIMU</TabsTrigger>
+              <TabsTrigger value="email" className="font-black">EMAIL</TabsTrigger>
             </TabsList>
             
             <TabsContent value="phone">
               {!showOtp ? (
                 <form onSubmit={handlePhoneSubmit} className="space-y-4">
-                  <Input type="tel" placeholder="0755 000 000" className="h-14 rounded-xl font-bold" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
-                  <Button type="submit" className="w-full h-14 rounded-xl font-black bg-primary" disabled={loading}>Pata OTP</Button>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Namba ya Simu</Label>
+                    <Input type="tel" placeholder="0755 000 000" className="h-14 rounded-xl font-bold bg-slate-50 border-none px-6" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                  </div>
+                  <Button type="submit" className="w-full h-14 rounded-xl font-black bg-primary shadow-xl" disabled={loading}>Pata OTP</Button>
                 </form>
               ) : (
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
-                  <Input type="text" placeholder="XXXXXX" className="h-16 rounded-xl text-center font-black text-2xl tracking-[0.5em]" required value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} />
-                  <Button type="submit" className="w-full h-14 rounded-xl font-black bg-primary" disabled={loading}>Thibitisha</Button>
-                  <p className="text-center text-xs text-muted-foreground">Tuma tena baada ya {timer}s</p>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Weka Namba ya Siri</Label>
+                    <Input type="text" placeholder="XXXXXX" className="h-16 rounded-xl text-center font-black text-2xl tracking-[0.5em] bg-slate-50 border-none" required value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} />
+                  </div>
+                  <Button type="submit" className="w-full h-14 rounded-xl font-black bg-primary shadow-xl" disabled={loading}>Thibitisha</Button>
+                  <p className="text-center text-xs font-black text-slate-400 uppercase tracking-widest">Tuma tena baada ya {timer}s</p>
                 </form>
               )}
             </TabsContent>
             
             <TabsContent value="email">
               <form onSubmit={handleRegister} className="space-y-4">
-                <Input placeholder="Jina Kamili" className="h-14 rounded-xl font-bold" required value={name} onChange={(e) => setName(e.target.value)} />
-                <Input type="email" placeholder="Email" className="h-14 rounded-xl font-bold" required value={email} onChange={(e) => setEmail(e.target.value)} />
-                <Input type="password" placeholder="Nywila" className="h-14 rounded-xl font-bold" required value={password} onChange={(e) => setPassword(e.target.value)} />
-                <Button type="submit" className="w-full h-14 rounded-xl font-black bg-primary" disabled={loading}>Tengeneza Akaunti</Button>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Jina Lako</Label>
+                  <Input placeholder="Jina Kamili" className="h-14 rounded-xl font-bold bg-slate-50 border-none px-6" required value={name} onChange={(e) => setName(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Email</Label>
+                  <Input type="email" placeholder="Email" className="h-14 rounded-xl font-bold bg-slate-50 border-none px-6" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Nywila</Label>
+                  <Input type="password" placeholder="Nywila" className="h-14 rounded-xl font-bold bg-slate-50 border-none px-6" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                </div>
+                <Button type="submit" className="w-full h-14 rounded-xl font-black bg-primary shadow-xl" disabled={loading}>Tengeneza Akaunti</Button>
               </form>
             </TabsContent>
           </Tabs>
-          <div className="text-center pt-4">
-            <p className="text-sm">Tayari unayo akaunti? <Link href="/login" className="font-black text-primary">Ingia Hapa</Link></p>
+          <div className="text-center pt-4 border-t">
+            <p className="text-sm font-bold text-slate-500 italic">Tayari unayo akaunti? <Link href="/login" className="font-black text-primary hover:underline italic">Ingia Hapa</Link></p>
           </div>
         </CardContent>
       </Card>
+      <Button asChild variant="ghost" className="fixed top-6 left-6 rounded-full font-black bg-white/50 backdrop-blur-md">
+        <Link href="/dashboard"><ArrowLeft className="mr-2 h-4 w-4" /> Feed</Link>
+      </Button>
     </div>
   );
 }

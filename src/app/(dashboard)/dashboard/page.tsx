@@ -79,7 +79,7 @@ export default function DashboardPage() {
         await navigator.share(shareData);
       } else {
         await navigator.clipboard.writeText(shareUrl);
-        toast({ title: "Link Imekopiwa!", description: "Sasa unaweza kuituma WhatsApp au Facebook." });
+        toast({ title: "Link Imekopiwa!", description: "Tuma link hii kwa marafiki zako kwenye WhatsApp, Facebook n.k." });
       }
     } catch (err) {
       await navigator.clipboard.writeText(shareUrl);
@@ -119,7 +119,7 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-6 max-w-2xl mx-auto pb-20">
       <div className="flex items-center justify-between px-2 pt-4">
         <div className="flex flex-col">
-           <h1 className="text-4xl font-black text-primary tracking-tighter italic uppercase">WSendy Feed</h1>
+           <h1 className="text-4xl font-black text-primary tracking-tighter italic uppercase text-shadow">WSendy Feed</h1>
            <div className="flex items-center gap-2 text-[10px] text-slate-500 uppercase font-bold tracking-widest">
              <span>Kabonge G&S</span>
              <span className="text-accent flex items-center gap-1 bg-accent/5 px-2 py-0.5 rounded-full">
@@ -153,7 +153,7 @@ export default function DashboardPage() {
       )}
 
       {posts?.map((post) => (
-        <Card key={post.id} className="overflow-hidden border-none shadow-2xl rounded-[3rem] bg-white group">
+        <Card key={post.id} className="overflow-hidden border-none shadow-2xl rounded-[3rem] bg-white group animate-in fade-in slide-in-from-bottom-5 duration-500">
           <CardHeader className="p-6 flex flex-row items-center gap-4">
             <Avatar className="h-14 w-14 border-4 border-primary/10 shadow-lg">
               <AvatarImage src={`https://picsum.photos/seed/${post.creatorId}/100/100`} alt={post.creatorName} />
@@ -198,6 +198,7 @@ export default function DashboardPage() {
                 playsInline
                 muted
                 loop
+                autoPlay={false}
                 className="w-full h-full object-cover"
               />
             )}
