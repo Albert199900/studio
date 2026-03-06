@@ -100,12 +100,12 @@ export default function DashboardPage() {
     
     toast({ title: "Inapakua...", description: "Tunatayarisha faili yako..." });
     
+    // Fallback if fetch fails due to CORS
     try {
-      // Direct opening as a fallback for CORS restrictions on fetch
       window.open(post.url, '_blank');
       toast({ 
-        title: "Pakua Imekamilika", 
-        description: "Bofya picha/video na uchague 'Save' pindi inapoonekana kwenye tab mpya." 
+        title: "Pakua Imeanzishwa", 
+        description: "Bofya picha au video na uchague 'Save' pindi inapoonekana kwenye tab mpya." 
       });
     } catch (error) {
       window.open(post.url, '_blank');

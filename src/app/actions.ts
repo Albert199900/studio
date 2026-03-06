@@ -15,7 +15,8 @@ import {
   updateDoc, 
   serverTimestamp, 
   increment, 
-  setDoc 
+  setDoc,
+  getDoc
 } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -52,7 +53,6 @@ export async function createPostAction(formData: FormData, file?: File | null) {
     const { firestore, storage } = initializeFirebase();
     let finalUrl = '';
 
-    // Handle File Upload to Firebase Storage
     if (validated.data.type !== 'text' && file) {
       const storagePath = `posts/${validated.data.creatorId}/${Date.now()}_${file.name}`;
       const storageRef = ref(storage, storagePath);
@@ -206,11 +206,14 @@ export async function followUserAction(followerId: string, followedId: string) {
       }));
     });
 
-    updateDoc(doc(firestore, 'user_profiles', followerId), {
+    const followerProfileRef = doc(firestore, 'user_profiles', followerId);
+    const followedProfileRef = doc(firestore, 'user_profiles', followedId);
+
+    updateDoc(followerProfileRef, {
       followingCount: increment(1)
     }).catch(() => {});
     
-    updateDoc(doc(firestore, 'user_profiles', followedId), {
+    updateDoc(followedProfileRef, {
       followersCount: increment(1)
     }).catch(() => {});
 
