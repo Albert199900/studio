@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemoFirebase, useCollection, useFirestore, useUser } from '@/firebase';
@@ -100,9 +101,8 @@ export default function DashboardPage() {
     
     toast({ title: "Inapakua...", description: "Tunafungua faili kwa ajili ya kuhifadhi..." });
     
-    // Safest way to handle downloads across domains (avoids CORS "Failed to fetch")
     try {
-      // We open in a new tab so the user can "Save As" easily
+      // Safest way to avoid CORS fetch issues
       const newWindow = window.open(post.url, '_blank');
       if (newWindow) {
         toast({ 
@@ -110,7 +110,6 @@ export default function DashboardPage() {
           description: "Bofya picha au video na uchague 'Save' pindi inapoonekana kwenye tab mpya." 
         });
       } else {
-        // If popup blocked
         window.location.href = post.url;
       }
     } catch (error) {
@@ -182,13 +181,13 @@ export default function DashboardPage() {
               <div className="p-10 text-center text-3xl font-black text-white italic leading-tight drop-shadow-lg">
                 {post.description}
               </div>
-            ) : post.type === 'image' ? (
+            ) : post.type === 'image' && post.url ? (
               <img
                 src={post.url}
                 alt={post.description}
                 className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-700"
               />
-            ) : (
+            ) : post.type === 'video' && post.url ? (
               <video
                 src={post.url}
                 controls
@@ -196,6 +195,8 @@ export default function DashboardPage() {
                 muted={false}
                 className="w-full h-full object-cover"
               />
+            ) : (
+               <div className="p-10 text-center text-xl font-black text-white/50 italic">Maudhui hayapatikani</div>
             )}
           </CardContent>
           <CardFooter className="flex flex-col items-start p-8 gap-5">
@@ -220,18 +221,16 @@ export default function DashboardPage() {
               <Button onClick={() => handleShare(post)} variant="ghost" size="icon" className="text-slate-600 ml-auto hover:bg-slate-50">
                 <Share2 className="h-7 w-7" />
               </Button>
-              {post.type !== 'text' && (
+              {post.url && (
                 <Button onClick={() => handleDownload(post)} variant="ghost" size="icon" className="text-slate-400 hover:text-primary">
                   <Download className="h-6 w-6" />
                 </Button>
               )}
             </div>
-            {post.type !== 'text' && (
-              <div className="text-base leading-relaxed text-slate-800 font-medium">
-                <span className="font-black mr-2 text-primary">{post.creatorName}</span>
-                {post.description}
-              </div>
-            )}
+            <div className="text-base leading-relaxed text-slate-800 font-medium">
+              <span className="font-black mr-2 text-primary">{post.creatorName}</span>
+              {post.description}
+            </div>
             {activeCommentPost === post.id && (
               <div className="w-full mt-4 border-t pt-4">
                 <CommentSection postId={post.id} />

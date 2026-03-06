@@ -5,9 +5,8 @@ import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@
 import { collection, query, where, orderBy, doc } from 'firebase/firestore';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Settings, Plus, Grid, List, Wallet, Landmark, Loader2, PlayCircle, Heart, User as UserIcon } from 'lucide-react';
+import { Settings, Loader2, User as UserIcon, Grid, List } from 'lucide-react';
 import { CreatePostDialog } from '@/components/create-post-dialog';
 import { Post } from '@/lib/types';
 import Link from 'next/link';
@@ -90,16 +89,32 @@ export default function ProfilePage() {
         </div>
         <TabsContent value="grid" className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {userPosts?.map(post => (
-            <div key={post.id} className="aspect-square bg-slate-100 overflow-hidden rounded-[2rem] shadow-md border-4 border-white">
-              {post.type === 'image' ? (
-                <img src={post.url} className="w-full h-full object-cover" />
-              ) : (
+            <div key={post.id} className="aspect-square bg-slate-100 overflow-hidden rounded-[2rem] shadow-md border-4 border-white flex items-center justify-center">
+              {post.type === 'image' && post.url ? (
+                <img src={post.url} className="w-full h-full object-cover" alt={post.description} />
+              ) : post.type === 'video' && post.url ? (
                 <video src={post.url} className="w-full h-full object-cover" muted playsInline />
+              ) : (
+                <div className={cn(
+                  "w-full h-full p-4 flex items-center justify-center text-center text-white font-black italic text-[10px] leading-tight",
+                  post.backgroundColor || "bg-primary"
+                )}>
+                  {post.description}
+                </div>
               )}
             </div>
           ))}
+          {(!userPosts || userPosts.length === 0) && (
+            <div className="col-span-full py-20 text-center text-slate-400 font-black italic uppercase tracking-widest border-4 border-dashed rounded-[3rem] border-slate-100">
+              Hakuna maudhui bado
+            </div>
+          )}
         </TabsContent>
       </Tabs>
     </div>
   );
+}
+
+function cn(...inputs: any[]) {
+  return inputs.filter(Boolean).join(' ');
 }
