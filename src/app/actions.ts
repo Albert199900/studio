@@ -52,8 +52,9 @@ export async function createPostAction(formData: FormData, file?: File | null) {
     const { firestore, storage } = initializeFirebase();
     let finalUrl = '';
 
+    // Handle File Upload to Firebase Storage
     if (validated.data.type !== 'text' && file) {
-      const storagePath = `posts/${validated.data.creatorId}_${Date.now()}_${file.name}`;
+      const storagePath = `posts/${validated.data.creatorId}/${Date.now()}_${file.name}`;
       const storageRef = ref(storage, storagePath);
       const uploadResult = await uploadBytes(storageRef, file);
       finalUrl = await getDownloadURL(uploadResult.ref);

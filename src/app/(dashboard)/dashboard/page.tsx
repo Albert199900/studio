@@ -80,7 +80,7 @@ export default function DashboardPage() {
         await navigator.clipboard.writeText(shareUrl);
         toast({ 
           title: "Link Imekopiwa!", 
-          description: "Link imehifadhiwa. Sasa nenda WhatsApp, Facebook au TikTok na uibofye 'Paste' kuisambaza." 
+          description: "Link imehifadhiwa. Sasa nenda WhatsApp, Facebook au TikTok na uibofye 'Paste' kuisambaza kwa marafiki." 
         });
       }
     } catch (err) {
@@ -92,24 +92,35 @@ export default function DashboardPage() {
     }
   };
 
-  const handleDownload = (post: Post) => {
+  const handleDownload = async (post: Post) => {
     if (!post.url) {
       toast({ title: "Hitilafu", description: "Maudhui haya hayawezi kupakuliwa." });
       return;
     }
     
-    toast({ title: "Upakuaji Unaanza", description: "Maudhui yanapakuliwa..." });
-    fetch(post.url)
-      .then(resp => resp.blob())
-      .then(blob => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        const extension = post.type === 'video' ? 'mp4' : 'jpg';
-        a.download = `wsendy-${post.id}.${extension}`;
-        a.click();
-      })
-      .catch(() => toast({ variant: 'destructive', title: 'Error', description: 'Jaribu tena.' }));
+    toast({ title: "Upakuaji Unaanza", description: "Maudhui yanapakuliwa kwenye kifaa chako..." });
+    
+    try {
+      const response = await fetch(post.url);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const extension = post.type === 'video' ? 'mp4' : 'jpg';
+      a.download = `wsendy-${post.id}.${extension}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Download failed:', error);
+      // Fallback for CORS issues: open in new tab
+      window.open(post.url, '_blank');
+      toast({ 
+        title: "Fungua Kwenye Tab Mpya", 
+        description: "Kama upakuaji haujaanza, bofya mara tatu picha/video na uchague 'Save'." 
+      });
+    }
   };
 
   if (isLoading) {

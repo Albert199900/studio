@@ -24,7 +24,7 @@ export function AdBanner() {
             adInited.current = true;
             setAdLoaded(true);
           }
-        }, 1500); // Give it a bit more time to ensure script is ready
+        }, 2000); // Wait for script stabilization
         return () => clearTimeout(timer);
       } catch (err) {
         // Silently ignore script loading errors
@@ -38,7 +38,7 @@ export function AdBanner() {
         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-300">
           <div className="flex items-center gap-1">
             <div className="h-3 w-3 bg-slate-100 rounded-full flex items-center justify-center text-[8px] font-bold text-slate-400">i</div>
-            <span>Matangazo ya WSendy (AdSense/AdMob)</span>
+            <span>WSendy Ads (ca-pub-6800195132094494)</span>
           </div>
         </div>
         

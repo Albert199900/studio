@@ -6,8 +6,8 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import Script from 'next/script';
 
 export const metadata: Metadata = {
-  title: 'WSendy',
-  description: 'Social Media and Direct Messaging Platform',
+  title: 'WSendy - Vipaji vya Tanzania',
+  description: 'Social Media and Direct Messaging Platform for Tanzanian Talents',
 };
 
 export default function RootLayout({
@@ -24,7 +24,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
-        {/* Google AdSense Integration with user provided ID */}
+        {/* Google AdSense Integration with User ID: ca-pub-6800195132094494 */}
         <Script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6800195132094494"

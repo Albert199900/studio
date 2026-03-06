@@ -2,7 +2,10 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     match /{allPaths=**} {
+      // Allow public read for all media content
       allow read: if true;
+      
+      // Allow authenticated users to upload content
       allow write: if request.auth != null;
     }
   }
