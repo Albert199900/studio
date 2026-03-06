@@ -24,7 +24,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
-        {/* Google AdSense Integration with User ID: ca-pub-6800195132094494 */}
+        {/* Google AdSense Integration with ID: ca-pub-6800195132094494 */}
         <Script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6800195132094494"

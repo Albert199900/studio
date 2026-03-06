@@ -15,7 +15,6 @@ export function AdBanner() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Only run on the client and ensure Adsense is loaded
     if (typeof window !== 'undefined' && !adInited.current && containerRef.current) {
       try {
         const timer = setTimeout(() => {
@@ -24,10 +23,10 @@ export function AdBanner() {
             adInited.current = true;
             setAdLoaded(true);
           }
-        }, 2000); 
+        }, 3000); 
         return () => clearTimeout(timer);
       } catch (err) {
-        // Silently ignore script loading errors
+        console.error('AdSense Error:', err);
       }
     }
   }, []);

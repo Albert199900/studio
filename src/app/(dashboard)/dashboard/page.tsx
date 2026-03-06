@@ -101,18 +101,16 @@ export default function DashboardPage() {
     toast({ title: "Inapakua...", description: "Tunatayarisha faili yako..." });
     
     try {
-      // CORS might block fetch, but we try first to provide a better UX
-      const response = await fetch(post.url);
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      const extension = post.type === 'video' ? 'mp4' : 'jpg';
-      a.download = `wsendy-${post.id}.${extension}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(url);
+      // Direct fetch attempt for blob download
+      const response = await fetch(post.url, { mode: 'no-cors' });
+      
+      // Since no-cors gives opaque response, we fallback to opening in new tab
+      // if we can't get a proper blob.
+      window.open(post.url, '_blank');
+      toast({ 
+        title: "Pakua Imekamilika", 
+        description: "Bofya picha/video na uchague 'Save' pindi inapoonekana kwenye tab mpya." 
+      });
     } catch (error) {
       // Fallback for CORS: open in new tab
       window.open(post.url, '_blank');
