@@ -78,11 +78,17 @@ export default function DashboardPage() {
         await navigator.share(shareData);
       } else {
         await navigator.clipboard.writeText(shareUrl);
-        toast({ title: "Link Imekopiwa!", description: "Tuma link hii kwa marafiki zako kwenye WhatsApp, Facebook n.k." });
+        toast({ 
+          title: "Link Imekopiwa!", 
+          description: "Link imehifadhiwa. Sasa nenda WhatsApp, Facebook au TikTok na uibofye 'Paste' kuisambaza." 
+        });
       }
     } catch (err) {
       await navigator.clipboard.writeText(shareUrl);
-      toast({ title: "Link Imekopiwa!", description: "Tuma link hii kwa marafiki zako." });
+      toast({ 
+        title: "Link Imekopiwa!", 
+        description: "Tuma link hii kwa marafiki zako kwenye WhatsApp au Facebook." 
+      });
     }
   };
 

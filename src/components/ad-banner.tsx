@@ -15,19 +15,19 @@ export function AdBanner() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Only run on the client
-    if (typeof window !== 'undefined' && window.adsbygoogle && !adInited.current && containerRef.current) {
+    // Only run on the client and ensure Adsense is loaded
+    if (typeof window !== 'undefined' && !adInited.current && containerRef.current) {
       try {
         const timer = setTimeout(() => {
-          if (!adInited.current) {
+          if (!adInited.current && window.adsbygoogle) {
             (window.adsbygoogle = window.adsbygoogle || []).push({});
             adInited.current = true;
             setAdLoaded(true);
           }
-        }, 1000); 
+        }, 1500); // Give it a bit more time to ensure script is ready
         return () => clearTimeout(timer);
       } catch (err) {
-        // Silently ignore
+        // Silently ignore script loading errors
       }
     }
   }, []);
@@ -45,8 +45,8 @@ export function AdBanner() {
         <div className="w-full text-center overflow-hidden flex justify-center">
           <ins className="adsbygoogle"
                style={{ display: 'block', width: '100%', minHeight: '90px' }}
-               data-ad-client="ca-pub-6573501638833989"
-               data-ad-slot="auto"
+               data-ad-client="ca-pub-6800195132094494"
+               data-ad-slot="8793445698"
                data-ad-format="auto"
                data-full-width-responsive="true"></ins>
         </div>
