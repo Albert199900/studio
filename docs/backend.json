@@ -5,7 +5,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Represents a user's public profile information including payment details for receiving donations.",
+      "description": "Represents a user's public profile information including followers and following counts.",
       "properties": {
         "id": {
           "type": "string",
@@ -31,20 +31,26 @@
         },
         "mobileMoneyNumber": {
           "type": "string",
-          "description": "Tanzanian mobile money number for receiving payments (e.g., 0755...)."
+          "description": "Tanzanian mobile money number for receiving payments."
         },
         "bankDetails": {
           "type": "string",
-          "description": "Bank account details for receiving payments (Bank Name and Account Number)."
+          "description": "Bank account details for receiving payments."
+        },
+        "followersCount": {
+          "type": "number",
+          "default": 0
+        },
+        "followingCount": {
+          "type": "number",
+          "default": 0
         },
         "createdAt": {
           "type": "string",
-          "description": "Timestamp when the user profile was created.",
           "format": "date-time"
         },
         "updatedAt": {
           "type": "string",
-          "description": "Timestamp of the last update.",
           "format": "date-time"
         }
       },
@@ -58,67 +64,29 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Post",
       "type": "object",
-      "description": "Represents a social media post containing an image, video, or just text (story).",
+      "description": "Represents a social media post.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the post."
-        },
-        "creatorId": {
-          "type": "string",
-          "description": "The UID of the user who created the post."
-        },
-        "creatorName": {
-          "type": "string",
-          "description": "The display name of the creator at the time of posting."
-        },
-        "type": {
-          "type": "string",
-          "enum": ["image", "video", "text"],
-          "description": "The type of media in the post."
-        },
-        "url": {
-          "type": "string",
-          "format": "uri",
-          "description": "The URL to the media file in Firebase Storage (optional for text posts)."
-        },
-        "description": {
-          "type": "string",
-          "description": "A text description, caption, or the main content for text-only stories."
-        },
-        "timestamp": {
-          "type": "number",
-          "description": "Unix timestamp of when the post was created."
-        },
-        "likesCount": {
-          "type": "number",
-          "description": "Total number of likes received by the post."
-        },
-        "commentsCount": {
-          "type": "number",
-          "description": "Total number of comments on the post."
-        },
-        "backgroundColor": {
-          "type": "string",
-          "description": "Optional background gradient or color for text stories."
-        }
+        "id": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "type": { "type": "string", "enum": ["image", "video", "text"] },
+        "url": { "type": "string", "format": "uri" },
+        "description": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "backgroundColor": { "type": "string" }
       },
       "required": ["id", "creatorId", "creatorName", "type", "description", "timestamp", "likesCount"]
     },
-    "Comment": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Comment",
+    "Follow": {
+      "title": "Follow",
       "type": "object",
-      "description": "A comment on a specific post.",
       "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "userName": { "type": "string" },
-        "userAvatar": { "type": "string" },
-        "text": { "type": "string" },
+        "followerId": { "type": "string" },
+        "followedId": { "type": "string" },
         "timestamp": { "type": "number" }
-      },
-      "required": ["userId", "userName", "text", "timestamp"]
+      }
     }
   },
   "auth": {
@@ -135,46 +103,22 @@
         "path": "/user_profiles/{userId}",
         "definition": {
           "entityName": "UserProfile",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "Stores individual user profile data including payment information.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            }
-          ]
+          "schema": { "$ref": "#/backend/entities/UserProfile" },
+          "description": "User profiles."
         }
       },
       {
         "path": "/posts/{postId}",
         "definition": {
           "entityName": "Post",
-          "schema": {
-            "$ref": "#/backend/entities/Post"
-          },
-          "description": "Stores public social media posts.",
-          "params": [
-            {
-              "name": "postId",
-              "description": "The unique identifier for the post."
-            }
-          ]
+          "schema": { "$ref": "#/backend/entities/Post" },
+          "description": "Public posts."
         }
       },
       {
-        "path": "/posts/{postId}/comments/{commentId}",
+        "path": "/follows/{followId}",
         "definition": {
-          "entityName": "Comment",
-          "schema": {
-            "$ref": "#/backend/entities/Comment"
-          },
-          "description": "Stores comments for a specific post.",
-          "params": [
-            { "name": "postId" },
-            { "name": "commentId" }
-          ]
+          "description": "Relationship between followers and followed users."
         }
       }
     ]

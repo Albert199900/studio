@@ -1,24 +1,26 @@
+
 'use client';
 
 import { useMemoFirebase, useCollection, useFirestore, useUser } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, doc, getDoc } from 'firebase/firestore';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Heart, MessageCircle, Share2, Loader2, LogIn, PlayCircle, Star, Download, CloudSun } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Loader2, LogIn, PlayCircle, Star, Download, CloudSun, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { Post } from '@/lib/types';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { AdBanner } from '@/components/ad-banner';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { likePostAction } from '@/app/actions';
+import { likePostAction, followUserAction } from '@/app/actions';
 import { CommentSection } from '@/components/comment-section';
 
 export default function DashboardPage() {
   const db = useFirestore();
   const { user } = useUser();
   const { toast } = useToast();
+  const [isPending, startTransition] = useTransition();
   const [weather, setWeather] = useState<{ temp: string; status: string }>({ temp: '28°C', status: 'Jua Kali' });
   const [activeCommentPost, setActiveCommentPost] = useState<string | null>(null);
 
@@ -47,6 +49,23 @@ export default function DashboardPage() {
     }
   };
 
+  const handleFollow = async (creatorId: string) => {
+    if (!user) {
+      toast({ title: "Ingia kwanza", description: "Lazima uwe umeingia ili kufuata." });
+      return;
+    }
+    if (user.uid === creatorId) return;
+
+    startTransition(async () => {
+      const result = await followUserAction(user.uid, creatorId);
+      if (result.success) {
+        toast({ title: "Umefuata!", description: "Sasa utapata taarifa za mtumiaji huyu." });
+      } else {
+        toast({ variant: "destructive", title: "Hitilafu", description: result.error });
+      }
+    });
+  };
+
   const handleShare = async (post: Post) => {
     const shareUrl = `${window.location.origin}/dashboard?post=${post.id}`;
     const shareData = {
@@ -57,22 +76,14 @@ export default function DashboardPage() {
 
     try {
       if (navigator.share) {
-        // navigator.share inahitaji user gesture na ruhusa za browser
         await navigator.share(shareData);
       } else {
-        throw new Error('Native share not supported');
+        await navigator.clipboard.writeText(shareUrl);
+        toast({ title: "Link Imekopiwa!", description: "Sasa unaweza kuituma WhatsApp au Facebook." });
       }
     } catch (err) {
-      // Fallback kwa desktop au browser inayozuia ruhusa (kama NotAllowedError)
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        toast({ 
-          title: "Link Imekopiwa!", 
-          description: "Sasa unaweza kuituma kwa marafiki zako kwenye WhatsApp, Facebook, TikTok au Instagram." 
-        });
-      } catch (clipboardErr) {
-        toast({ variant: 'destructive', title: "Hitilafu", description: "Imeshindwa kukopi link." });
-      }
+      await navigator.clipboard.writeText(shareUrl);
+      toast({ title: "Link Imekopiwa!", description: "Tuma link hii kwa marafiki zako." });
     }
   };
 
@@ -82,24 +93,18 @@ export default function DashboardPage() {
       return;
     }
     
-    toast({ title: "Upakuaji Unaanza", description: "Maudhui yanapakuliwa kwenye kifaa chako..." });
-
+    toast({ title: "Upakuaji Unaanza", description: "Maudhui yanapakuliwa..." });
     fetch(post.url)
       .then(resp => resp.blob())
       .then(blob => {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.style.display = 'none';
         a.href = url;
         const extension = post.type === 'video' ? 'mp4' : 'jpg';
         a.download = `wsendy-${post.id}.${extension}`;
-        document.body.appendChild(a);
         a.click();
-        window.URL.revokeObjectURL(url);
       })
-      .catch(() => {
-        toast({ variant: 'destructive', title: 'Upakuaji Umefeli', description: 'Jaribu tena baadae.' });
-      });
+      .catch(() => toast({ variant: 'destructive', title: 'Error', description: 'Jaribu tena.' }));
   };
 
   if (isLoading) {
@@ -122,16 +127,11 @@ export default function DashboardPage() {
              </span>
            </div>
         </div>
-        <div className="flex gap-2">
-          <Button asChild size="sm" variant="outline" className="rounded-full border-primary border-2 text-primary font-black hidden md:flex shadow-md">
-            <Link href="/download"><Download className="h-4 w-4 mr-1" /> APK</Link>
+        {!user && (
+          <Button asChild size="sm" variant="default" className="gap-2 shadow-2xl bg-primary rounded-full px-6 font-black animate-bounce">
+            <Link href="/login"><LogIn className="h-4 w-4" /> Ingia</Link>
           </Button>
-          {!user && (
-            <Button asChild size="sm" variant="default" className="gap-2 shadow-2xl bg-primary rounded-full px-6 font-black animate-bounce">
-              <Link href="/login"><LogIn className="h-4 w-4" /> Ingia</Link>
-            </Button>
-          )}
-        </div>
+        )}
       </div>
 
       {!user && (
@@ -139,13 +139,13 @@ export default function DashboardPage() {
           <Star className="h-16 w-16 text-yellow-400 mx-auto mb-6 animate-spin-slow" />
           <h2 className="text-3xl font-black text-white mb-3 tracking-tight">Karibu WSendy!</h2>
           <p className="text-sm text-white/90 mb-8 font-bold leading-relaxed max-w-sm mx-auto">
-            Tazama vipaji vya Tanzania hapa bure kwenye mitandao yote. Kujiunga na kuanza kuposti, pakua app sasa!
+            Tazama vipaji vya Tanzania hapa bure. Kuanza kuposti, pakua app sasa!
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
-            <Button asChild size="lg" className="rounded-2xl px-10 shadow-2xl bg-white text-primary hover:bg-slate-100 font-black text-lg h-16">
+            <Button asChild size="lg" className="rounded-2xl px-10 shadow-2xl bg-white text-primary hover:bg-slate-100 font-black h-16">
               <Link href="/register">Jisajili Bure</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-2xl px-10 border-2 bg-transparent text-white border-white hover:bg-white/10 font-black text-lg h-16">
+            <Button asChild size="lg" variant="outline" className="rounded-2xl px-10 border-2 bg-transparent text-white border-white h-16 font-black">
               <Link href="/download">Pakua APK</Link>
             </Button>
           </div>
@@ -159,20 +159,26 @@ export default function DashboardPage() {
               <AvatarImage src={`https://picsum.photos/seed/${post.creatorId}/100/100`} alt={post.creatorName} />
               <AvatarFallback className="bg-primary/5 text-primary font-black">{post.creatorName[0]}</AvatarFallback>
             </Avatar>
-            <div className="flex flex-col">
+            <div className="flex flex-col flex-1">
               <span className="font-black text-lg text-slate-900 leading-none">{post.creatorName}</span>
               <span className="text-[10px] text-primary font-black uppercase tracking-widest mt-1">
                 Muundaji • {new Date(post.timestamp).toLocaleDateString()}
               </span>
             </div>
-            {post.type !== 'text' && (
-              <Button onClick={() => handleDownload(post)} variant="ghost" size="icon" className="ml-auto rounded-full text-slate-400 hover:text-primary">
-                <Download className="h-5 w-5" />
+            {user && user.uid !== post.creatorId && (
+              <Button 
+                onClick={() => handleFollow(post.creatorId)} 
+                variant="ghost" 
+                size="sm" 
+                className="rounded-full font-black text-primary hover:bg-primary/5 gap-1"
+                disabled={isPending}
+              >
+                <UserPlus className="h-4 w-4" /> FUATA
               </Button>
             )}
           </CardHeader>
           <CardContent className={cn(
-            "p-0 relative aspect-[4/5] flex items-center justify-center",
+            "p-0 relative aspect-[4/5] flex items-center justify-center overflow-hidden",
             post.type === 'text' ? (post.backgroundColor || 'bg-primary') : 'bg-black'
           )}>
             {post.type === 'text' ? (
@@ -189,8 +195,9 @@ export default function DashboardPage() {
               <video
                 src={post.url}
                 controls
-                autoPlay={false}
+                playsInline
                 muted
+                loop
                 className="w-full h-full object-cover"
               />
             )}
@@ -198,7 +205,7 @@ export default function DashboardPage() {
           <CardFooter className="flex flex-col items-start p-8 gap-5">
             <div className="flex items-center gap-6 w-full">
               <div className="flex items-center gap-2">
-                <Button onClick={() => handleLike(post.id)} variant="ghost" size="icon" className="text-slate-600 hover:text-red-500 hover:bg-red-50 transition-all">
+                <Button onClick={() => handleLike(post.id)} variant="ghost" size="icon" className="text-slate-600 hover:text-red-500 hover:bg-red-50">
                   <Heart className={cn("h-7 w-7", post.likesCount > 0 && "fill-red-500 text-red-500")} />
                 </Button>
                 <span className="font-black text-sm">{post.likesCount || 0}</span>
@@ -208,7 +215,7 @@ export default function DashboardPage() {
                   onClick={() => setActiveCommentPost(activeCommentPost === post.id ? null : post.id)} 
                   variant="ghost" 
                   size="icon" 
-                  className={cn("text-slate-600 hover:text-primary hover:bg-primary/5 transition-all", activeCommentPost === post.id && "text-primary bg-primary/5")}
+                  className={cn("text-slate-600 hover:text-primary", activeCommentPost === post.id && "text-primary")}
                 >
                   <MessageCircle className="h-7 w-7" />
                 </Button>
@@ -217,6 +224,11 @@ export default function DashboardPage() {
               <Button onClick={() => handleShare(post)} variant="ghost" size="icon" className="text-slate-600 ml-auto hover:bg-slate-50">
                 <Share2 className="h-7 w-7" />
               </Button>
+              {post.type !== 'text' && (
+                <Button onClick={() => handleDownload(post)} variant="ghost" size="icon" className="text-slate-400 hover:text-primary">
+                  <Download className="h-6 w-6" />
+                </Button>
+              )}
             </div>
             {post.type !== 'text' && (
               <div className="text-base leading-relaxed text-slate-800 font-medium">
@@ -224,7 +236,6 @@ export default function DashboardPage() {
                 {post.description}
               </div>
             )}
-            
             {activeCommentPost === post.id && (
               <div className="w-full mt-4 border-t pt-4">
                 <CommentSection postId={post.id} />
@@ -235,13 +246,6 @@ export default function DashboardPage() {
       ))}
 
       <AdBanner />
-
-      {(!posts || posts.length === 0) && !isLoading && (
-        <Card className="p-16 text-center text-muted-foreground border-dashed border-2 rounded-[3rem] bg-slate-50">
-          <PlayCircle className="h-16 w-16 mx-auto mb-4 opacity-10" />
-          <p className="font-black">Hakuna posts zozote kwa sasa. Kuwa wa kwanza!</p>
-        </Card>
-      )}
     </div>
   );
 }

@@ -9,7 +9,19 @@ import { moderateContent } from '@/ai/flows/moderate-content';
 import { performGlobalSearch } from '@/ai/flows/global-search.ts';
 import { z } from 'zod';
 import { initializeFirebase } from '@/firebase';
-import { collection, addDoc, doc, updateDoc, serverTimestamp, increment } from 'firebase/firestore';
+import { 
+  collection, 
+  addDoc, 
+  doc, 
+  updateDoc, 
+  serverTimestamp, 
+  increment, 
+  query, 
+  where, 
+  getDocs, 
+  deleteDoc, 
+  setDoc 
+} from 'firebase/firestore';
 
 const postSchema = z.object({
   description: z.string().min(3, 'Maudhui ni mafupi mno'),
@@ -136,6 +148,53 @@ export async function addCommentAction(postId: string, userId: string, userName:
   } catch (e) {
     console.error('Comment error:', e);
     return { error: 'Imeshindikana kuweka maoni.' };
+  }
+}
+
+export async function followUserAction(followerId: string, followedId: string) {
+  if (followerId === followedId) return { error: "Huwezi kujifuata mwenyewe." };
+  
+  try {
+    const { firestore } = initializeFirebase();
+    const followId = `${followerId}_${followedId}`;
+    const followRef = doc(firestore, 'follows', followId);
+    
+    await setDoc(followRef, {
+      followerId,
+      followedId,
+      timestamp: Date.now()
+    });
+
+    // Update counts
+    updateDoc(doc(firestore, 'user_profiles', followerId), {
+      followingCount: increment(1)
+    });
+    updateDoc(doc(firestore, 'user_profiles', followedId), {
+      followersCount: increment(1)
+    });
+
+    return { success: true };
+  } catch (e) {
+    return { error: 'Imeshindikana kufuata.' };
+  }
+}
+
+export async function unfollowUserAction(followerId: string, followedId: string) {
+  try {
+    const { firestore } = initializeFirebase();
+    const followId = `${followerId}_${followedId}`;
+    await deleteDoc(doc(firestore, 'follows', followId));
+
+    updateDoc(doc(firestore, 'user_profiles', followerId), {
+      followingCount: increment(-1)
+    });
+    updateDoc(doc(firestore, 'user_profiles', followedId), {
+      followersCount: increment(-1)
+    });
+
+    return { success: true };
+  } catch (e) {
+    return { error: 'Imeshindikana kuacha kufuata.' };
   }
 }
 
