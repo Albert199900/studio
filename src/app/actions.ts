@@ -18,6 +18,8 @@ import {
   setDoc 
 } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const postSchema = z.object({
   description: z.string().min(3, 'Maudhui ni mafupi mno'),
@@ -57,19 +59,29 @@ export async function createPostAction(formData: FormData, file?: File | null) {
       finalUrl = await getDownloadURL(uploadResult.ref);
     }
 
-    await addDoc(collection(firestore, 'posts'), {
+    const postsRef = collection(firestore, 'posts');
+    const newPostData = {
       ...validated.data,
       timestamp: Date.now(),
       createdAt: serverTimestamp(),
       likesCount: 0,
       commentsCount: 0,
       url: finalUrl,
-    });
+    };
+
+    addDoc(postsRef, newPostData)
+      .catch(async (serverError) => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: 'posts',
+          operation: 'create',
+          requestResourceData: newPostData,
+        }));
+      });
     
     return { success: true };
-  } catch (e) {
+  } catch (e: any) {
     console.error('Create post error:', e);
-    return { error: 'Hitilafu imetokea wakati wa kuchapisha.' };
+    return { error: e.message || 'Hitilafu imetokea wakati wa kuchapisha.' };
   }
 }
 
@@ -95,17 +107,24 @@ export async function updatePaymentInfoAction(formData: FormData) {
   try {
     const { firestore } = initializeFirebase();
     const userRef = doc(firestore, 'user_profiles', validated.data.userId);
-    
-    await updateDoc(userRef, {
+    const updateData = {
       mobileMoneyNumber: validated.data.mobileMoneyNumber || '',
       bankDetails: validated.data.bankDetails || '',
       bio: validated.data.bio || '',
       updatedAt: serverTimestamp(),
-    });
+    };
+
+    updateDoc(userRef, updateData)
+      .catch(async () => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: userRef.path,
+          operation: 'update',
+          requestResourceData: updateData,
+        }));
+      });
 
     return { success: true };
   } catch (e) {
-    console.error('Update payment error:', e);
     return { error: 'Imeshindikana kuhifadhi taarifa.' };
   }
 }
@@ -114,8 +133,14 @@ export async function likePostAction(postId: string) {
   try {
     const { firestore } = initializeFirebase();
     const postRef = doc(firestore, 'posts', postId);
-    await updateDoc(postRef, {
+    updateDoc(postRef, {
       likesCount: increment(1)
+    }).catch(async () => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: postRef.path,
+        operation: 'update',
+        requestResourceData: { likesCount: 'increment' },
+      }));
     });
     return { success: true };
   } catch (e) {
@@ -133,22 +158,29 @@ export async function addCommentAction(postId: string, userId: string, userName:
     const { firestore } = initializeFirebase();
     const postRef = doc(firestore, 'posts', postId);
     const commentsRef = collection(postRef, 'comments');
-
-    await addDoc(commentsRef, {
+    const commentData = {
       userId,
       userName,
       userAvatar: userAvatar || '',
       text,
       timestamp: Date.now()
-    });
+    };
 
-    await updateDoc(postRef, {
+    addDoc(commentsRef, commentData)
+      .catch(async () => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: `posts/${postId}/comments`,
+          operation: 'create',
+          requestResourceData: commentData,
+        }));
+      });
+
+    updateDoc(postRef, {
       commentsCount: increment(1)
-    });
+    }).catch(() => {});
 
     return { success: true };
   } catch (e) {
-    console.error('Comment error:', e);
     return { error: 'Imeshindikana kuweka maoni.' };
   }
 }
@@ -161,18 +193,25 @@ export async function followUserAction(followerId: string, followedId: string) {
     const followId = `${followerId}_${followedId}`;
     const followRef = doc(firestore, 'follows', followId);
     
-    await setDoc(followRef, {
+    setDoc(followRef, {
       followerId,
       followedId,
       timestamp: Date.now()
+    }).catch(async () => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: followRef.path,
+        operation: 'write',
+        requestResourceData: { followerId, followedId },
+      }));
     });
 
-    await updateDoc(doc(firestore, 'user_profiles', followerId), {
+    updateDoc(doc(firestore, 'user_profiles', followerId), {
       followingCount: increment(1)
-    });
-    await updateDoc(doc(firestore, 'user_profiles', followedId), {
+    }).catch(() => {});
+    
+    updateDoc(doc(firestore, 'user_profiles', followedId), {
       followersCount: increment(1)
-    });
+    }).catch(() => {});
 
     return { success: true };
   } catch (e) {
@@ -185,7 +224,6 @@ export async function handleGlobalSearch(query: string) {
     const results = await performGlobalSearch({ query });
     return { success: true, data: results };
   } catch (e) {
-    console.error('Search error:', e);
     return { error: 'Pampu ya AI imeshindwa kupata majibu.' };
   }
 }

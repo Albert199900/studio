@@ -1,8 +1,7 @@
-
 'use client';
 
 import { useMemoFirebase, useCollection, useFirestore, useUser } from '@/firebase';
-import { collection, query, orderBy, doc, getDoc } from 'firebase/firestore';
+import { collection, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -134,24 +133,6 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {!user && (
-        <Card className="bg-gradient-to-br from-primary via-primary/90 to-accent border-none p-10 text-center rounded-[3rem] shadow-2xl mb-6 relative overflow-hidden group">
-          <Star className="h-16 w-16 text-yellow-400 mx-auto mb-6 animate-spin-slow" />
-          <h2 className="text-3xl font-black text-white mb-3 tracking-tight">Karibu WSendy!</h2>
-          <p className="text-sm text-white/90 mb-8 font-bold leading-relaxed max-w-sm mx-auto">
-            Tazama vipaji vya Tanzania hapa bure. Kuanza kuposti, pakua app sasa!
-          </p>
-          <div className="flex flex-wrap gap-4 justify-center">
-            <Button asChild size="lg" className="rounded-2xl px-10 shadow-2xl bg-white text-primary hover:bg-slate-100 font-black h-16">
-              <Link href="/register">Jisajili Bure</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-2xl px-10 border-2 bg-transparent text-white border-white h-16 font-black">
-              <Link href="/download">Pakua APK</Link>
-            </Button>
-          </div>
-        </Card>
-      )}
-
       {posts?.map((post) => (
         <Card key={post.id} className="overflow-hidden border-none shadow-2xl rounded-[3rem] bg-white group animate-in fade-in slide-in-from-bottom-5 duration-500">
           <CardHeader className="p-6 flex flex-row items-center gap-4">
@@ -196,7 +177,7 @@ export default function DashboardPage() {
                 src={post.url}
                 controls
                 playsInline
-                muted
+                muted={false}
                 loop
                 autoPlay={false}
                 className="w-full h-full object-cover"

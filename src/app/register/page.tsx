@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -82,6 +81,19 @@ export default function RegisterPage() {
     }
   };
 
+  const createProfile = async (uid: string, data: any) => {
+    if (!db) return;
+    const profileRef = doc(db, 'user_profiles', uid);
+    await setDoc(profileRef, {
+      id: uid,
+      followersCount: 0,
+      followingCount: 0,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      ...data,
+    }, { merge: true });
+  };
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth || !db) return;
@@ -90,17 +102,7 @@ export default function RegisterPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
       await updateProfile(user, { displayName: name });
-
-      await setDoc(doc(db, 'user_profiles', user.uid), {
-        id: user.uid,
-        email: email,
-        displayName: name,
-        followersCount: 0,
-        followingCount: 0,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      }, { merge: true });
-
+      await createProfile(user.uid, { email, displayName: name });
       toast({ title: 'Hongera!', description: 'Wasifu wako umetengenezwa.' });
       router.push('/dashboard');
     } catch (error: any) {
@@ -141,20 +143,13 @@ export default function RegisterPage() {
     try {
       const result = await confirmationResult.confirm(verificationCode);
       const user = result.user;
-
       const profileSnap = await getDoc(doc(db, 'user_profiles', user.uid));
       if (!profileSnap.exists()) {
-        await setDoc(doc(db, 'user_profiles', user.uid), {
-          id: user.uid,
+        await createProfile(user.uid, {
           displayName: `Mtumiaji ${user.phoneNumber?.slice(-4)}`,
           phoneNumber: user.phoneNumber,
-          followersCount: 0,
-          followingCount: 0,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        }, { merge: true });
+        });
       }
-
       router.push('/dashboard');
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'OTP Mbaya', description: 'Jaribu tena.' });
@@ -196,7 +191,9 @@ export default function RegisterPage() {
                     <Input type="text" placeholder="XXXXXX" className="h-16 rounded-xl text-center font-black text-2xl tracking-[0.5em] bg-slate-50 border-none" required value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} />
                   </div>
                   <Button type="submit" className="w-full h-14 rounded-xl font-black bg-primary shadow-xl" disabled={loading}>Thibitisha</Button>
-                  <p className="text-center text-xs font-black text-slate-400 uppercase tracking-widest">Tuma tena baada ya {timer}s</p>
+                  <p className="text-center text-xs font-black text-slate-400 uppercase tracking-widest">
+                    {timer > 0 ? `Tuma tena baada ya ${timer}s` : <button onClick={handlePhoneSubmit} className="text-primary underline">Tuma tena OTP</button>}
+                  </p>
                 </form>
               )}
             </TabsContent>
