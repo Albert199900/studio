@@ -24,7 +24,7 @@ export function AdBanner() {
             adInited.current = true;
             setAdLoaded(true);
           }
-        }, 2000); // Wait for script stabilization
+        }, 2000); 
         return () => clearTimeout(timer);
       } catch (err) {
         // Silently ignore script loading errors

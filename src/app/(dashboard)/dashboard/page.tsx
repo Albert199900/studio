@@ -80,7 +80,7 @@ export default function DashboardPage() {
         await navigator.clipboard.writeText(shareUrl);
         toast({ 
           title: "Link Imekopiwa!", 
-          description: "Link imehifadhiwa. Sasa nenda WhatsApp, Facebook au TikTok na uibofye 'Paste' kuisambaza kwa marafiki." 
+          description: "Nenda WhatsApp, Facebook au TikTok na uibofye 'Paste' kuisambaza kwa marafiki." 
         });
       }
     } catch (err) {
@@ -98,9 +98,10 @@ export default function DashboardPage() {
       return;
     }
     
-    toast({ title: "Upakuaji Unaanza", description: "Maudhui yanapakuliwa kwenye kifaa chako..." });
+    toast({ title: "Inapakua...", description: "Tunatayarisha faili yako..." });
     
     try {
+      // CORS might block fetch, but we try first to provide a better UX
       const response = await fetch(post.url);
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
@@ -113,12 +114,11 @@ export default function DashboardPage() {
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
     } catch (error) {
-      console.error('Download failed:', error);
-      // Fallback for CORS issues: open in new tab
+      // Fallback for CORS: open in new tab
       window.open(post.url, '_blank');
       toast({ 
-        title: "Fungua Kwenye Tab Mpya", 
-        description: "Kama upakuaji haujaanza, bofya mara tatu picha/video na uchague 'Save'." 
+        title: "Pakua kwa Mkono", 
+        description: "Bofya picha/video na uchague 'Save' pindi inapoonekana kwenye tab mpya." 
       });
     }
   };
@@ -195,8 +195,6 @@ export default function DashboardPage() {
                 controls
                 playsInline
                 muted={false}
-                loop
-                autoPlay={false}
                 className="w-full h-full object-cover"
               />
             )}

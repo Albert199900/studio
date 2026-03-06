@@ -166,7 +166,13 @@ export function CreatePostDialog() {
                 ) : postData.type === 'image' ? (
                   <img src={postData.url} alt="Preview" className="max-h-full object-contain" />
                 ) : (
-                  <video ref={videoRef} src={postData.url} className="w-full h-full object-contain" playsInline muted={false} controls onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} />
+                  <video 
+                    ref={videoRef} 
+                    src={postData.url} 
+                    className="w-full h-full object-contain" 
+                    playsInline 
+                    controls 
+                  />
                 )}
               </div>
             </div>
