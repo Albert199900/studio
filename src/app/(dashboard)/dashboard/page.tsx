@@ -93,7 +93,7 @@ export default function DashboardPage() {
   };
 
   const handleDownload = async (post: Post) => {
-    if (!post.url || post.url.trim().length === 0) {
+    if (!post.url) {
       toast({ title: "Hitilafu", description: "Maudhui haya hayawezi kupakuliwa." });
       return;
     }
@@ -101,22 +101,13 @@ export default function DashboardPage() {
     toast({ title: "Inapakua...", description: "Tunafungua faili kwa ajili ya kuhifadhi..." });
     
     try {
-      // Direct opening to avoid CORS issues with fetch on generic URLs
+      // Direct opening to avoid CORS issues
       const newWindow = window.open(post.url, '_blank');
-      if (newWindow) {
-        toast({ 
-          title: "Pakua Imeanzishwa", 
-          description: "Bofya picha au video na uchague 'Save' pindi inapoonekana kwenye tab mpya." 
-        });
-      } else {
+      if (!newWindow) {
         window.location.href = post.url;
       }
     } catch (error) {
       window.location.href = post.url;
-      toast({ 
-        title: "Pakua kwa Mkono", 
-        description: "Bofya picha/video na uchague 'Save' pindi inapoonekana." 
-      });
     }
   };
 
@@ -176,18 +167,17 @@ export default function DashboardPage() {
             "p-0 relative aspect-[4/5] flex items-center justify-center overflow-hidden",
             (post.type === 'text' || !post.url) ? (post.backgroundColor || 'bg-primary') : 'bg-black'
           )}>
-            {post.type === 'image' && post.url && post.url.trim().length > 0 ? (
+            {post.type === 'image' && post.url ? (
               <img
                 src={post.url}
                 alt={post.description}
                 className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-700"
               />
-            ) : post.type === 'video' && post.url && post.url.trim().length > 0 ? (
+            ) : post.type === 'video' && post.url ? (
               <video
                 src={post.url}
                 controls
                 playsInline
-                muted={false}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -218,7 +208,7 @@ export default function DashboardPage() {
               <Button onClick={() => handleShare(post)} variant="ghost" size="icon" className="text-slate-600 ml-auto hover:bg-slate-50">
                 <Share2 className="h-7 w-7" />
               </Button>
-              {post.url && post.url.trim().length > 0 && (
+              {post.url && (
                 <Button onClick={() => handleDownload(post)} variant="ghost" size="icon" className="text-slate-400 hover:text-primary">
                   <Download className="h-6 w-6" />
                 </Button>

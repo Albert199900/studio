@@ -97,16 +97,27 @@ export default function RegisterPage() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth || !db) return;
+
+    // Validation
+    if (!email.includes('@')) {
+      toast({ variant: 'destructive', title: 'Email siyo sahihi', description: 'Tafadhali weka email sahihi.' });
+      return;
+    }
+    if (password.length < 6) {
+      toast({ variant: 'destructive', title: 'Nywila ni fupi', description: 'Password lazima iwe na angalau herufi 6.' });
+      return;
+    }
+
     setLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
       await updateProfile(user, { displayName: name });
       await createProfile(user.uid, { email, displayName: name });
-      toast({ title: 'Hongera!', description: 'Wasifu wako umetengenezwa.' });
+      toast({ title: 'Hongera!', description: 'Akaunti yako imetengenezwa.' });
       router.push('/dashboard');
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Hitilafu', description: 'Mchakato umeshindikana. Labda email inatumiwa.' });
+      toast({ variant: 'destructive', title: 'Hitilafu', description: error.message || 'Mchakato umeshindikana.' });
     } finally {
       setLoading(false);
     }
@@ -165,16 +176,36 @@ export default function RegisterPage() {
         <CardHeader className="text-center pb-6 pt-10">
           <div className="flex justify-center mb-4"><MessageCircle className="h-12 w-12 text-primary" /></div>
           <h1 className="text-4xl font-black text-primary italic uppercase tracking-tighter">WSendy</h1>
-          <CardTitle className="text-xl font-bold mt-2">Jisajili Sasa</CardTitle>
+          <CardTitle className="text-xl font-bold mt-2">Sajili Akaunti Wsendy</CardTitle>
           <CardDescription className="font-bold text-slate-500">Jiunge na jamii ya vipaji Tanzania.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <Tabs defaultValue="phone" className="w-full">
+          <Tabs defaultValue="email" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-6 bg-slate-100 rounded-xl p-1">
-              <TabsTrigger value="phone" className="font-black">SIMU</TabsTrigger>
               <TabsTrigger value="email" className="font-black">EMAIL</TabsTrigger>
+              <TabsTrigger value="phone" className="font-black">SIMU</TabsTrigger>
             </TabsList>
             
+            <TabsContent value="email">
+              <form onSubmit={handleRegister} className="space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Jina Lako</Label>
+                  <Input placeholder="Jina Kamili" className="h-14 rounded-xl font-bold bg-slate-50 border-none px-6" required value={name} onChange={(e) => setName(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Barua Pepe (Email)</Label>
+                  <Input type="email" placeholder="example@gmail.com" className="h-14 rounded-xl font-bold bg-slate-50 border-none px-6" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Nywila (Password)</Label>
+                  <Input type="password" placeholder="Angalau herufi 6" className="h-14 rounded-xl font-bold bg-slate-50 border-none px-6" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                </div>
+                <Button type="submit" className="w-full h-14 rounded-xl font-black bg-primary shadow-xl" disabled={loading}>
+                  {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Jisajili Sasa'}
+                </Button>
+              </form>
+            </TabsContent>
+
             <TabsContent value="phone">
               {!showOtp ? (
                 <form onSubmit={handlePhoneSubmit} className="space-y-4">
@@ -192,28 +223,10 @@ export default function RegisterPage() {
                   </div>
                   <Button type="submit" className="w-full h-14 rounded-xl font-black bg-primary shadow-xl" disabled={loading}>Thibitisha</Button>
                   <p className="text-center text-xs font-black text-slate-400 uppercase tracking-widest">
-                    {timer > 0 ? `Tuma tena baada ya ${timer}s` : <button onClick={handlePhoneSubmit} className="text-primary underline">Tuma tena OTP</button>}
+                    {timer > 0 ? `Tuma tena baada ya ${timer}s` : <button type="button" onClick={handlePhoneSubmit} className="text-primary underline">Tuma tena OTP</button>}
                   </p>
                 </form>
               )}
-            </TabsContent>
-            
-            <TabsContent value="email">
-              <form onSubmit={handleRegister} className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Jina Lako</Label>
-                  <Input placeholder="Jina Kamili" className="h-14 rounded-xl font-bold bg-slate-50 border-none px-6" required value={name} onChange={(e) => setName(e.target.value)} />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Email</Label>
-                  <Input type="email" placeholder="Email" className="h-14 rounded-xl font-bold bg-slate-50 border-none px-6" required value={email} onChange={(e) => setEmail(e.target.value)} />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Nywila</Label>
-                  <Input type="password" placeholder="Nywila" className="h-14 rounded-xl font-bold bg-slate-50 border-none px-6" required value={password} onChange={(e) => setPassword(e.target.value)} />
-                </div>
-                <Button type="submit" className="w-full h-14 rounded-xl font-black bg-primary shadow-xl" disabled={loading}>Tengeneza Akaunti</Button>
-              </form>
             </TabsContent>
           </Tabs>
           <div className="text-center pt-4 border-t">
