@@ -163,9 +163,9 @@ export function CreatePostDialog() {
               <div className={cn("rounded-[2.5rem] overflow-hidden border-4 border-white shadow-2xl relative aspect-[4/5] flex items-center justify-center", postData.type === 'text' ? postData.backgroundColor : "bg-black")}>
                 {postData.type === 'text' ? (
                   <div className="p-10 text-center text-2xl font-black text-white italic">{postData.description}</div>
-                ) : postData.type === 'image' ? (
+                ) : postData.type === 'image' && postData.url ? (
                   <img src={postData.url} alt="Preview" className="max-h-full object-contain" />
-                ) : (
+                ) : postData.type === 'video' && postData.url ? (
                   <video 
                     ref={videoRef} 
                     src={postData.url} 
@@ -173,6 +173,8 @@ export function CreatePostDialog() {
                     playsInline 
                     controls 
                   />
+                ) : (
+                  <div className="text-white font-bold italic">Hakuna hakiki</div>
                 )}
               </div>
             </div>

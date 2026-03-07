@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
@@ -10,6 +9,7 @@ import { Settings, Loader2, User as UserIcon, Grid, List } from 'lucide-react';
 import { CreatePostDialog } from '@/components/create-post-dialog';
 import { Post } from '@/lib/types';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 export default function ProfilePage() {
   const { user: authUser, loading: authLoading } = useUser();
@@ -113,8 +113,4 @@ export default function ProfilePage() {
       </Tabs>
     </div>
   );
-}
-
-function cn(...inputs: any[]) {
-  return inputs.filter(Boolean).join(' ');
 }

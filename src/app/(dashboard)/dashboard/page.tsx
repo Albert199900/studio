@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemoFirebase, useCollection, useFirestore, useUser } from '@/firebase';
@@ -102,7 +101,7 @@ export default function DashboardPage() {
     toast({ title: "Inapakua...", description: "Tunafungua faili kwa ajili ya kuhifadhi..." });
     
     try {
-      // Safest way to avoid CORS fetch issues
+      // Direct opening to avoid CORS issues with fetch on generic URLs
       const newWindow = window.open(post.url, '_blank');
       if (newWindow) {
         toast({ 
