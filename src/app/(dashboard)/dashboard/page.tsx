@@ -93,7 +93,7 @@ export default function DashboardPage() {
   };
 
   const handleDownload = async (post: Post) => {
-    if (!post.url) {
+    if (!post.url || post.url.trim().length === 0) {
       toast({ title: "Hitilafu", description: "Maudhui haya hayawezi kupakuliwa." });
       return;
     }
@@ -174,19 +174,15 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className={cn(
             "p-0 relative aspect-[4/5] flex items-center justify-center overflow-hidden",
-            post.type === 'text' ? (post.backgroundColor || 'bg-primary') : 'bg-black'
+            (post.type === 'text' || !post.url) ? (post.backgroundColor || 'bg-primary') : 'bg-black'
           )}>
-            {post.type === 'text' ? (
-              <div className="p-10 text-center text-3xl font-black text-white italic leading-tight drop-shadow-lg">
-                {post.description}
-              </div>
-            ) : post.type === 'image' && post.url ? (
+            {post.type === 'image' && post.url && post.url.trim().length > 0 ? (
               <img
                 src={post.url}
                 alt={post.description}
                 className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-700"
               />
-            ) : post.type === 'video' && post.url ? (
+            ) : post.type === 'video' && post.url && post.url.trim().length > 0 ? (
               <video
                 src={post.url}
                 controls
@@ -195,7 +191,9 @@ export default function DashboardPage() {
                 className="w-full h-full object-cover"
               />
             ) : (
-               <div className="p-10 text-center text-xl font-black text-white/50 italic">Maudhui hayapatikani</div>
+              <div className="p-10 text-center text-3xl font-black text-white italic leading-tight drop-shadow-lg">
+                {post.description}
+              </div>
             )}
           </CardContent>
           <CardFooter className="flex flex-col items-start p-8 gap-5">
@@ -220,7 +218,7 @@ export default function DashboardPage() {
               <Button onClick={() => handleShare(post)} variant="ghost" size="icon" className="text-slate-600 ml-auto hover:bg-slate-50">
                 <Share2 className="h-7 w-7" />
               </Button>
-              {post.url && (
+              {post.url && post.url.trim().length > 0 && (
                 <Button onClick={() => handleDownload(post)} variant="ghost" size="icon" className="text-slate-400 hover:text-primary">
                   <Download className="h-6 w-6" />
                 </Button>
