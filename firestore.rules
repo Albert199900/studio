@@ -1,31 +1,36 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Kuruhusu kila mtu kusoma wasifu na posts ili Feed ifanye kazi kwa kila mtu bila login
-    match /user_profiles/{userId} {
-      allow read, list: if true;
-      allow write: if request.auth != null && request.auth.uid == userId;
-    }
-    
+    // Sheria kwa ajili ya posts
     match /posts/{postId} {
-      // Lazima turuhusu list na read kwa kila mtu (Public) ili Feed ionekane mara moja
+      // Kuruhusu kila mtu kusoma na kuorodhesha posts ili Feed ifanye kazi mara moja
       allow read, list: if true;
+      // Kuruhusu watumiaji walioingia tu kupakia (create) au kurekebisha (update)
       allow create: if request.auth != null;
       allow update: if request.auth != null;
+      // Kuruhusu mwenye post au admin kufuta
       allow delete: if request.auth != null && (request.auth.uid == resource.data.creatorId || request.auth.uid == 'admin');
       
+      // Maoni ya kila post
       match /comments/{commentId} {
         allow read, list: if true;
         allow create: if request.auth != null;
       }
     }
     
+    // Sheria kwa ajili ya wasifu wa watumiaji (user_profiles)
+    match /user_profiles/{userId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Sheria kwa ajili ya marafiki (follows)
     match /follows/{followId} {
       allow read, list: if true;
       allow write: if request.auth != null;
     }
 
-    // Sheria ya jumla kwa ajili ya maendeleo (development)
+    // Sheria ya jumla kwa ajili ya maendeleo (development backup)
     match /{document=**} {
       allow read, list: if true;
       allow write: if request.auth != null;
