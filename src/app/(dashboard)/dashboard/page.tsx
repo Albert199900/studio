@@ -93,7 +93,7 @@ export default function DashboardPage() {
   };
 
   const handleDownload = (post: Post) => {
-    if (!post.url || post.url === "") {
+    if (!post.url || post.url.trim() === "") {
       toast({ title: "Hitilafu", description: "Maudhui haya hayawezi kupakuliwa." });
       return;
     }
@@ -101,7 +101,6 @@ export default function DashboardPage() {
     toast({ title: "Inafungua...", description: "Tunatayarisha faili kwa ajili ya kupakua..." });
     
     try {
-      // Use window.open to bypass CORS issues for direct storage URLs
       window.open(post.url, '_blank');
     } catch (error) {
       toast({ variant: "destructive", title: "Hitilafu", description: "Imeshindikana kufungua faili." });
@@ -120,7 +119,7 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-6 max-w-2xl mx-auto pb-20">
       <div className="flex items-center justify-between px-2 pt-4">
         <div className="flex flex-col">
-           <h1 className="text-4xl font-black text-primary tracking-tighter italic uppercase">WSendy Feed</h1>
+           <h1 className="text-4xl font-black text-primary tracking-tighter italic uppercase text-slate-900">WSendy Feed</h1>
            <div className="flex items-center gap-2 text-[10px] text-slate-500 uppercase font-bold tracking-widest">
              <span>Kabonge G&S</span>
              <span className="text-accent flex items-center gap-1 bg-accent/5 px-2 py-0.5 rounded-full">
@@ -162,15 +161,15 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className={cn(
             "p-0 relative aspect-[4/5] flex items-center justify-center overflow-hidden",
-            (post.type === 'text' || !post.url || post.url === "") ? (post.backgroundColor || 'bg-primary') : 'bg-black'
+            (post.type === 'text' || !post.url || post.url.trim() === "") ? (post.backgroundColor || 'bg-primary') : 'bg-black'
           )}>
-            {post.type === 'image' && post.url && post.url !== "" ? (
+            {post.type === 'image' && post.url && post.url.trim() !== "" ? (
               <img
                 src={post.url}
                 alt={post.description}
                 className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-700"
               />
-            ) : post.type === 'video' && post.url && post.url !== "" ? (
+            ) : post.type === 'video' && post.url && post.url.trim() !== "" ? (
               <video
                 src={post.url}
                 controls
@@ -205,7 +204,7 @@ export default function DashboardPage() {
               <Button onClick={() => handleShare(post)} variant="ghost" size="icon" className="text-slate-600 ml-auto hover:bg-slate-50">
                 <Share2 className="h-7 w-7" />
               </Button>
-              {post.url && post.url !== "" && (
+              {post.url && post.url.trim() !== "" && (
                 <Button onClick={() => handleDownload(post)} variant="ghost" size="icon" className="text-slate-400 hover:text-primary">
                   <Download className="h-6 w-6" />
                 </Button>

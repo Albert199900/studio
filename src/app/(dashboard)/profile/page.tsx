@@ -38,8 +38,8 @@ export default function ProfilePage() {
   if (!authUser) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] gap-6 text-center">
-        <h2 className="text-2xl font-black uppercase italic">Hujaingia Bado</h2>
-        <Button asChild className="rounded-full px-12 font-black shadow-xl"><Link href="/login">Ingia Sasa</Link></Button>
+        <h2 className="text-2xl font-black uppercase italic text-slate-900">Hujaingia Bado</h2>
+        <Button asChild className="rounded-full px-12 font-black shadow-xl h-14 bg-primary"><Link href="/login">Ingia Sasa</Link></Button>
       </div>
     );
   }

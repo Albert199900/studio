@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Kuruhusu kila mtu kuona Feed (Public Read & List)
+    // Kuruhusu kila mtu kuona Feed na Wasifu (Public Read & List)
     match /posts/{postId} {
       allow read, list: if true;
       allow create: if request.auth != null;
@@ -14,9 +14,9 @@ service cloud.firestore {
       }
     }
     
-    // Wasifu wa watumiaji
+    // Wasifu wa watumiaji - Lazima iwe user_profiles kulingana na kodi
     match /user_profiles/{userId} {
-      allow read: if true;
+      allow read, list: if true;
       allow write: if request.auth != null && request.auth.uid == userId;
     }
     
