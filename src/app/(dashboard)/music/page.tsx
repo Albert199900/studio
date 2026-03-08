@@ -29,7 +29,7 @@ export default function MusicPage() {
   const { data: posts, isLoading } = useCollection<Post>(musicPostsQuery);
 
   const handlePlay = (post: Post) => {
-    if (!post.url) return;
+    if (!post.url || post.url.trim() === "") return;
     if (playingPost?.id === post.id) {
       setIsPlaying(!isPlaying);
     } else {
@@ -94,9 +94,9 @@ export default function MusicPage() {
             onClick={() => handlePlay(post)}
           >
             <div className="relative aspect-square bg-slate-100">
-               {post.type === 'video' && post.url ? (
+               {post.type === 'video' && post.url && post.url.trim() !== "" ? (
                  <video src={post.url} className="w-full h-full object-cover" muted playsInline />
-               ) : post.url ? (
+               ) : post.url && post.url.trim() !== "" ? (
                  <img src={post.url} alt={post.description} className="w-full h-full object-cover" />
                ) : (
                  <div className="w-full h-full bg-primary/10 flex items-center justify-center">

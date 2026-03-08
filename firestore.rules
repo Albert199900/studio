@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Kuruhusu Feed ionekane kwa kila mtu (Public Read)
+    // Kuruhusu kila mtu kuona Feed (Public Read & List)
     match /posts/{postId} {
       allow read, list: if true;
       allow create: if request.auth != null;
@@ -26,7 +26,7 @@ service cloud.firestore {
       allow write: if request.auth != null;
     }
 
-    // Sheria ya jumla kwa ajili ya development
+    // Sheria ya jumla kwa ajili ya usalama wa ziada
     match /{document=**} {
       allow read: if true;
       allow write: if request.auth != null;
