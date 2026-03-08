@@ -29,6 +29,7 @@ export default function MusicPage() {
   const { data: posts, isLoading } = useCollection<Post>(musicPostsQuery);
 
   const handlePlay = (post: Post) => {
+    if (!post.url) return;
     if (playingPost?.id === post.id) {
       setIsPlaying(!isPlaying);
     } else {
@@ -58,7 +59,7 @@ export default function MusicPage() {
   return (
     <div className="flex flex-col gap-8 max-w-5xl mx-auto py-4 pb-32">
       <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-black italic uppercase tracking-tighter text-primary">WSendy Music</h1>
+        <h1 className="text-4xl font-black italic uppercase tracking-tighter text-primary">WSendy Muziki</h1>
         <p className="text-muted-foreground font-bold text-sm">Sikiliza vipaji vya sauti na muziki kutoka Tanzania nzima.</p>
       </div>
 
@@ -93,10 +94,14 @@ export default function MusicPage() {
             onClick={() => handlePlay(post)}
           >
             <div className="relative aspect-square bg-slate-100">
-               {post.type === 'video' ? (
-                 <video src={post.url} className="w-full h-full object-cover" muted />
-               ) : (
+               {post.type === 'video' && post.url ? (
+                 <video src={post.url} className="w-full h-full object-cover" muted playsInline />
+               ) : post.url ? (
                  <img src={post.url} alt={post.description} className="w-full h-full object-cover" />
+               ) : (
+                 <div className="w-full h-full bg-primary/10 flex items-center justify-center">
+                    <Music className="h-12 w-12 text-primary/20" />
+                 </div>
                )}
                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
                   {playingPost?.id === post.id && isPlaying ? (
@@ -129,7 +134,7 @@ export default function MusicPage() {
           </Card>
         ))}
 
-        {!posts || posts.length === 0 && (
+        {(!posts || posts.length === 0) && !isLoading && (
           <div className="col-span-full py-20 text-center bg-white rounded-[3rem] border-4 border-dashed border-slate-100">
              <Music className="h-16 w-16 mx-auto mb-4 text-slate-200" />
              <p className="font-black text-slate-400 italic">Bado hakuna muziki uliopostiwa. Kuwa wa kwanza!</p>
@@ -139,11 +144,9 @@ export default function MusicPage() {
 
       <AdBanner />
 
-      {/* Music Player Bar */}
       {playingPost && (
         <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 w-[95%] max-w-2xl z-50 animate-in slide-in-from-bottom-10 duration-500">
           <Card className="bg-white/95 backdrop-blur-xl border-none shadow-[0_20px_60px_rgba(0,0,0,0.15)] rounded-[2.5rem] p-4 flex items-center gap-4 overflow-hidden relative">
-            {/* Media hidden ref */}
             {playingPost.type === 'video' ? (
               <video ref={audioRef as any} src={playingPost.url} className="hidden" />
             ) : (
@@ -152,7 +155,7 @@ export default function MusicPage() {
             
             <div className="h-16 w-16 rounded-2xl bg-primary/10 overflow-hidden shrink-0 shadow-lg border-2 border-white">
               <img 
-                src={playingPost.type === 'video' ? `https://picsum.photos/seed/${playingPost.id}/100/100` : playingPost.url} 
+                src={playingPost.type === 'video' ? `https://picsum.photos/seed/${playingPost.id}/100/100` : (playingPost.url || '')} 
                 className="h-full w-full object-cover" 
                 alt="playing"
               />
