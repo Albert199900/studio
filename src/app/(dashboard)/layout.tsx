@@ -65,7 +65,7 @@ export default function DashboardLayout({
   const bottomNavItems = [
     { href: '/dashboard', icon: LayoutDashboard, label: 'Feed' },
     { href: '/chat', icon: MessageCircle, label: 'Chat' },
-    { href: '/music', icon: Music, label: 'Music' },
+    { href: '/music', icon: Music, label: 'Muziki' },
     { href: '/live', icon: Video, label: 'Live' },
     { href: '/profile', icon: User, label: 'Profile' },
   ];

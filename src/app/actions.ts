@@ -53,6 +53,7 @@ export async function createPostAction(formData: FormData, file?: File | null) {
     const { firestore, storage } = initializeFirebase();
     let finalUrl = '';
 
+    // Handle File Upload to Storage first to get a permanent URL
     if (validated.data.type !== 'text' && file) {
       const storagePath = `posts/${validated.data.creatorId}/${Date.now()}_${file.name}`;
       const storageRef = ref(storage, storagePath);
@@ -70,6 +71,7 @@ export async function createPostAction(formData: FormData, file?: File | null) {
       url: finalUrl,
     };
 
+    // Non-blocking Firestore write
     addDoc(postsRef, newPostData)
       .catch(async (serverError) => {
         errorEmitter.emit('permission-error', new FirestorePermissionError({

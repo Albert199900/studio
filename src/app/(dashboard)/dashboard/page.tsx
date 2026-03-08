@@ -101,7 +101,7 @@ export default function DashboardPage() {
     toast({ title: "Inafungua...", description: "Tunatayarisha faili kwa ajili ya kupakua..." });
     
     try {
-      // Kutumia window.open badala ya fetch kuzuia CORS errors
+      // Use window.open to bypass CORS issues for direct storage URLs
       window.open(post.url, '_blank');
     } catch (error) {
       toast({ variant: "destructive", title: "Hitilafu", description: "Imeshindikana kufungua faili." });
@@ -217,7 +217,9 @@ export default function DashboardPage() {
             </div>
             {activeCommentPost === post.id && (
               <div className="w-full mt-4 border-t pt-4">
-                <CommentSection postId={post.id} />
+                <div className="bg-slate-50 p-6 rounded-[2rem]">
+                  <CommentSection postId={post.id} />
+                </div>
               </div>
             )}
           </CardFooter>
