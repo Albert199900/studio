@@ -90,9 +90,9 @@ export default function ProfilePage() {
         <TabsContent value="grid" className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {userPosts?.map(post => (
             <div key={post.id} className="aspect-square bg-slate-100 overflow-hidden rounded-[2rem] shadow-md border-4 border-white flex items-center justify-center">
-              {post.type === 'image' && post.url ? (
+              {post.type === 'image' && post.url && post.url !== "" ? (
                 <img src={post.url} className="w-full h-full object-cover" alt={post.description} />
-              ) : post.type === 'video' && post.url ? (
+              ) : post.type === 'video' && post.url && post.url !== "" ? (
                 <video src={post.url} className="w-full h-full object-cover" controls playsInline />
               ) : (
                 <div className={cn(

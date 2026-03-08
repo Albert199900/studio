@@ -93,21 +93,18 @@ export default function DashboardPage() {
   };
 
   const handleDownload = (post: Post) => {
-    if (!post.url) {
+    if (!post.url || post.url === "") {
       toast({ title: "Hitilafu", description: "Maudhui haya hayawezi kupakuliwa." });
       return;
     }
     
-    toast({ title: "Inapakua...", description: "Tunafungua faili kwa ajili ya kuhifadhi..." });
+    toast({ title: "Inafungua...", description: "Tunatayarisha faili kwa ajili ya kupakua..." });
     
-    // Matumizi ya window.open ni salama zaidi kwa ajili ya kuepuka hitilafu za CORS
     try {
-      const newWindow = window.open(post.url, '_blank');
-      if (!newWindow) {
-        window.location.href = post.url;
-      }
+      // Kutumia window.open badala ya fetch kuzuia CORS errors
+      window.open(post.url, '_blank');
     } catch (error) {
-      window.location.href = post.url;
+      toast({ variant: "destructive", title: "Hitilafu", description: "Imeshindikana kufungua faili." });
     }
   };
 
@@ -165,15 +162,15 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className={cn(
             "p-0 relative aspect-[4/5] flex items-center justify-center overflow-hidden",
-            (post.type === 'text' || !post.url) ? (post.backgroundColor || 'bg-primary') : 'bg-black'
+            (post.type === 'text' || !post.url || post.url === "") ? (post.backgroundColor || 'bg-primary') : 'bg-black'
           )}>
-            {post.type === 'image' && post.url ? (
+            {post.type === 'image' && post.url && post.url !== "" ? (
               <img
                 src={post.url}
                 alt={post.description}
                 className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-700"
               />
-            ) : post.type === 'video' && post.url ? (
+            ) : post.type === 'video' && post.url && post.url !== "" ? (
               <video
                 src={post.url}
                 controls
@@ -208,7 +205,7 @@ export default function DashboardPage() {
               <Button onClick={() => handleShare(post)} variant="ghost" size="icon" className="text-slate-600 ml-auto hover:bg-slate-50">
                 <Share2 className="h-7 w-7" />
               </Button>
-              {post.url && (
+              {post.url && post.url !== "" && (
                 <Button onClick={() => handleDownload(post)} variant="ghost" size="icon" className="text-slate-400 hover:text-primary">
                   <Download className="h-6 w-6" />
                 </Button>
