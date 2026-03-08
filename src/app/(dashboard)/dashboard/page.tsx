@@ -92,7 +92,7 @@ export default function DashboardPage() {
     }
   };
 
-  const handleDownload = async (post: Post) => {
+  const handleDownload = (post: Post) => {
     if (!post.url) {
       toast({ title: "Hitilafu", description: "Maudhui haya hayawezi kupakuliwa." });
       return;
@@ -100,8 +100,8 @@ export default function DashboardPage() {
     
     toast({ title: "Inapakua...", description: "Tunafungua faili kwa ajili ya kuhifadhi..." });
     
+    // Matumizi ya window.open ni salama zaidi kwa ajili ya kuepuka hitilafu za CORS
     try {
-      // Direct opening to avoid CORS issues
       const newWindow = window.open(post.url, '_blank');
       if (!newWindow) {
         window.location.href = post.url;
